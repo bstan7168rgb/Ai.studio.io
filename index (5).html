@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise BI Dashboard | Data Analytics Platform</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+    
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/views.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i>
+                <span>DataInsight Pro</span>
+            </div>
+        </div>
+        <div class="header-center">
+            <div class="time-range-selector">
+                <button class="time-btn active" data-range="today">Today</button>
+                <button class="time-btn" data-range="week">This Week</button>
+                <button class="time-btn" data-range="month">This Month</button>
+                <button class="time-btn" data-range="year">This Year</button>
+            </div>
+        </div>
+        <div class="header-right">
+            <button class="header-btn" id="refreshBtn">
+                <i class="fas fa-sync-alt"></i>
+            </button>
+            <button class="header-btn notification-btn">
+                <i class="fas fa-bell"></i>
+                <span class="notification-badge">3</span>
+            </button>
+            <div class="user-profile">
+                <img src="https://ui-avatars.com/api/?name=John+Doe&background=4FC3F7&color=fff" alt="User">
+                <span>John Doe</span>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-view="overview">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Overview</span>
+            </a>
+            <a href="#" class="nav-item" data-view="analytics">
+                <i class="fas fa-chart-bar"></i>
+                <span>Analytics</span>
+            </a>
+            <a href="#" class="nav-item" data-view="team">
+                <i class="fas fa-users"></i>
+                <span>Team</span>
+            </a>
+            <div class="nav-divider"></div>
+            <a href="#" class="nav-item" data-view="settings">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="status-indicator">
+                <span class="status-dot online"></span>
+                <span>System Online</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Dashboard Content -->
+    <main class="dashboard" id="mainContent">
+        <!-- KPI Cards Row -->
+        <div class="dashboard-row kpi-row">
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <h3>Live Tickets</h3>
+                    <span class="alert-badge">
+                        <i class="fas fa-circle"></i>
+                    </span>
+                </div>
+                <div class="kpi-value" id="liveTickets">
+                    <span class="number">23</span>
+                </div>
+                <div class="kpi-status">
+                    <span class="status-tag open">Open</span>
+                    <span class="status-tag unassigned">Unassigned</span>
+                </div>
+                <div class="kpi-trend">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>12% vs yesterday</span>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <h3>Response Time</h3>
+                </div>
+                <div class="kpi-value" id="responseTime">
+                    <span class="number">2.4</span>
+                    <span class="unit">min</span>
+                </div>
+                <div class="kpi-status">
+                    <span class="status-tag success">Within SLA</span>
+                </div>
+                <div class="kpi-trend positive">
+                    <i class="fas fa-arrow-down"></i>
+                    <span>8% improvement</span>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <h3>Resolution Rate</h3>
+                </div>
+                <div class="kpi-value" id="resolutionRate">
+                    <span class="number">89</span>
+                    <span class="unit">%</span>
+                </div>
+                <div class="kpi-status">
+                    <span class="status-tag success">Above Target</span>
+                </div>
+                <div class="kpi-trend positive">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>5% vs last week</span>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <h3>CSAT Score</h3>
+                </div>
+                <div class="kpi-value" id="csatScore">
+                    <span class="number">4.6</span>
+                    <span class="unit">/5</span>
+                </div>
+                <div class="kpi-status">
+                    <span class="status-tag excellent">Excellent</span>
+                </div>
+                <div class="kpi-trend positive">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>0.2 pts increase</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row 1 -->
+        <div class="dashboard-row">
+            <div class="chart-card wide">
+                <div class="card-header">
+                    <h3>New Tickets vs Closed</h3>
+                    <div class="card-controls">
+                        <button class="control-btn">
+                            <i class="fas fa-download"></i>
+                        </button>
+                        <button class="control-btn">
+                            <i class="fas fa-expand"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="chart-container" style="height: 300px;">
+                    <canvas id="ticketsChart"></canvas>
+                </div>
+            </div>
+
+            <div class="gauge-card">
+                <div class="card-header">
+                    <h3>SLA Compliance</h3>
+                </div>
+                <div class="gauge-container">
+                    <canvas id="slaGauge"></canvas>
+                    <div class="gauge-center">
+                        <span class="gauge-value">84%</span>
+                        <span class="gauge-label">Today</span>
+                    </div>
+                </div>
+                <div class="gauge-footer">
+                    <span class="comparison">vs yesterday: +2%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row 2 -->
+        <div class="dashboard-row">
+            <div class="chart-card">
+                <div class="card-header">
+                    <h3>Performance Metrics</h3>
+                </div>
+                <div class="chart-container" style="height: 250px;">
+                    <canvas id="performanceChart"></canvas>
+                </div>
+            </div>
+
+            <div class="list-card">
+                <div class="card-header">
+                    <h3>Top Performers</h3>
+                    <span class="live-indicator">
+                        <span class="pulse"></span>
+                        Live
+                    </span>
+                </div>
+                <ul class="top-list" id="topPerformers">
+                    <li class="list-item">
+                        <div class="list-left">
+                            <img src="https://ui-avatars.com/api/?name=Sarah+Chen&background=4ADE80&color=fff" alt="Sarah">
+                            <span>Sarah Chen</span>
+                        </div>
+                        <div class="list-right">
+                            <span class="list-value">47</span>
+                            <span class="list-label">tickets</span>
+                        </div>
+                    </li>
+                    <li class="list-item">
+                        <div class="list-left">
+                            <img src="https://ui-avatars.com/api/?name=Mike+Johnson&background=4FC3F7&color=fff" alt="Mike">
+                            <span>Mike Johnson</span>
+                        </div>
+                        <div class="list-right">
+                            <span class="list-value">42</span>
+                            <span class="list-label">tickets</span>
+                        </div>
+                    </li>
+                    <li class="list-item">
+                        <div class="list-left">
+                            <img src="https://ui-avatars.com/api/?name=Lisa+Wong&background=AB47BC&color=fff" alt="Lisa">
+                            <span>Lisa Wong</span>
+                        </div>
+                        <div class="list-right">
+                            <span class="list-value">39</span>
+                            <span class="list-label">tickets</span>
+                        </div>
+                    </li>
+                    <li class="list-item">
+                        <div class="list-left">
+                            <img src="https://ui-avatars.com/api/?name=David+Kumar&background=FFB74D&color=fff" alt="David">
+                            <span>David Kumar</span>
+                        </div>
+                        <div class="list-right">
+                            <span class="list-value">35</span>
+                            <span class="list-label">tickets</span>
+                        </div>
+                    </li>
+                    <li class="list-item">
+                        <div class="list-left">
+                            <img src="https://ui-avatars.com/api/?name=Emma+Davis&background=FF6B6B&color=fff" alt="Emma">
+                            <span>Emma Davis</span>
+                        </div>
+                        <div class="list-right">
+                            <span class="list-value">31</span>
+                            <span class="list-label">tickets</span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="status-card">
+                <div class="card-header">
+                    <h3>Agent Status</h3>
+                    <span class="team-count">15 agents</span>
+                </div>
+                <div class="status-grid">
+                    <div class="agent-status">
+                        <img src="https://ui-avatars.com/api/?name=Alex+Turner&background=4ADE80&color=fff" alt="Alex">
+                        <span class="agent-name">Alex Turner</span>
+                        <span class="status-label online">Online</span>
+                    </div>
+                    <div class="agent-status">
+                        <img src="https://ui-avatars.com/api/?name=Nina+Patel&background=4FC3F7&color=fff" alt="Nina">
+                        <span class="agent-name">Nina Patel</span>
+                        <span class="status-label busy">Taking call</span>
+                    </div>
+                    <div class="agent-status">
+                        <img src="https://ui-avatars.com/api/?name=Tom+Wilson&background=FFB74D&color=fff" alt="Tom">
+                        <span class="agent-name">Tom Wilson</span>
+                        <span class="status-label away">Away</span>
+                    </div>
+                    <div class="agent-status">
+                        <img src="https://ui-avatars.com/api/?name=Julia+Martinez&background=AB47BC&color=fff" alt="Julia">
+                        <span class="agent-name">Julia Martinez</span>
+                        <span class="status-label online">Online</span>
+                    </div>
+                    <div class="agent-status">
+                        <img src="https://ui-avatars.com/api/?name=Ryan+Lee&background=5A5A6E&color=fff" alt="Ryan">
+                        <span class="agent-name">Ryan Lee</span>
+                        <span class="status-label offline">Offline</span>
+                    </div>
+                    <div class="agent-status">
+                        <img src="https://ui-avatars.com/api/?name=Sophia+Brown&background=4ADE80&color=fff" alt="Sophia">
+                        <span class="agent-name">Sophia Brown</span>
+                        <span class="status-label online">Online</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Row -->
+        <div class="dashboard-row">
+            <div class="feed-card">
+                <div class="card-header">
+                    <h3>Customer Feedback</h3>
+                    <div class="sentiment-filter">
+                        <button class="sentiment-btn active">All</button>
+                        <button class="sentiment-btn positive">Positive</button>
+                        <button class="sentiment-btn negative">Negative</button>
+                    </div>
+                </div>
+                <div class="feed-container">
+                    <div class="feed-item">
+                        <img src="https://ui-avatars.com/api/?name=Customer&background=4ADE80&color=fff" alt="Customer">
+                        <div class="feed-content">
+                            <div class="feed-header">
+                                <span class="customer-name">Rachel Green</span>
+                                <span class="feed-time">2 min ago</span>
+                            </div>
+                            <p class="feed-text">Excellent support! The team resolved my issue within minutes. Very professional service.</p>
+                            <div class="feed-footer">
+                                <span class="rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </span>
+                                <span class="sentiment positive">Positive</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="feed-item">
+                        <img src="https://ui-avatars.com/api/?name=Customer&background=FFB74D&color=fff" alt="Customer">
+                        <div class="feed-content">
+                            <div class="feed-header">
+                                <span class="customer-name">Mark Thompson</span>
+                                <span class="feed-time">15 min ago</span>
+                            </div>
+                            <p class="feed-text">Good service overall, but the wait time could be improved. Agent was helpful once connected.</p>
+                            <div class="feed-footer">
+                                <span class="rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                </span>
+                                <span class="sentiment neutral">Neutral</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="feed-item">
+                        <img src="https://ui-avatars.com/api/?name=Customer&background=FF6B6B&color=fff" alt="Customer">
+                        <div class="feed-content">
+                            <div class="feed-header">
+                                <span class="customer-name">Jessica Lee</span>
+                                <span class="feed-time">1 hour ago</span>
+                            </div>
+                            <p class="feed-text">Had to wait for 30 minutes. This is unacceptable for a premium service. Need improvement.</p>
+                            <div class="feed-footer">
+                                <span class="rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                </span>
+                                <span class="sentiment negative">Negative</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="card-header">
+                    <h3>Ticket Categories</h3>
+                </div>
+                <div class="chart-container" style="height: 300px;">
+                    <canvas id="categoriesChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="js/main.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/realtime.js"></script>
+    <script src="js/views.js"></script>
+</body>
+</html>

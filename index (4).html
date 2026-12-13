@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Old-Time Vibes LLC — Agenic E-Commerce &amp; Multi-Gateway Fulfillment Studio</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #09090b;
+      color: #f4f4f5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    header {
+      padding: 14px 20px;
+      border-bottom: 1px solid #27272a;
+      background: #111113;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    header h1 { font-size: 16px; color: #f59e0b; letter-spacing: 0.4px; }
+    header p { font-size: 11px; color: #a1a1aa; }
+    .badge {
+      font-family: monospace;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: #18181b;
+      border: 1px solid #10b981;
+      color: #34d399;
+    }
+    main {
+      flex: 1;
+      max-width: 1160px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 20px;
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 840px) { main { grid-template-columns: 1fr; } }
+    .card {
+      background: #121215;
+      border: 1px solid #27272a;
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 12px;
+    }
+    .card h2 { font-size: 13px; color: #f59e0b; text-transform: uppercase; }
+    label { display: block; color: #a1a1aa; margin-bottom: 4px; font-size: 11px; }
+    input, select {
+      width: 100%;
+      background: #18181b;
+      color: #f4f4f5;
+      border: 1px solid #3f3f46;
+      padding: 8px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
+    button {
+      background: #f59e0b;
+      color: #09090b;
+      border: none;
+      padding: 9px 12px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 11px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    button:hover { background: #fbbf24; }
+    .btn-dark { background: #27272a; color: #e4e4e7; }
+    .btn-dark:hover { background: #3f3f46; }
+    .ledger-box {
+      background: #0e0e11;
+      border: 1px solid #27272a;
+      border-radius: 6px;
+      padding: 10px;
+      max-height: 340px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 11px;
+    }
+    .order-item {
+      background: #18181b;
+      border-left: 3px solid #10b981;
+      padding: 8px;
+      border-radius: 4px;
+      line-height: 1.45;
+    }
+    .hash { font-family: monospace; font-size: 10px; color: #34d399; word-break: break-all; }
+    footer {
+      border-top: 1px solid #27272a;
+      padding: 12px 20px;
+      text-align: center;
+      font-size: 11px;
+      color: #71717a;
+      background: #111113;
+    }
+    footer strong { color: #d4d4d8; }
+    footer a { color: #f59e0b; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>AGENIC E-COMMERCE PLATFORM &amp; MULTI-GATEWAY FULFILLMENT ROUTER</h1>
+      <p>Standalone Merchant Storefront (Zero Shopify) &bull; Printful, Printify, Kunaki, Walmart, Amazon &amp; B2B Hardware</p>
+    </div>
+    <span class="badge">UCP + SQLITE WAL LEDGER • 100% AD-FREE</span>
+  </header>
+
+  <main>
+    <!-- Left Column: Direct Checkout & Required Customer/Product Ledger Form -->
+    <section class="card">
+      <h2>1. Direct Order &amp; Fulfillment Dispatch (Required Ledger Schema)</h2>
+
+      <div>
+        <label for="catalogSelect">Select Old-Time Vibes LLC Product / Integration</label>
+        <select id="catalogSelect">
+          <option value="OTV-PB-BEAR-01|PB-ESP32S3-01|Project Barnaby Plush Companion (Agent Animals)|DIRECT_B2B_HARDWARE|79.99">
+            Project Barnaby Plush Companion — $79.99 (Direct Hardware)
+          </option>
+          <option value="OTV-BTV-MBCS-01|BTV-RK3588-01|Beast TV Cross-Platform Gaming & AI Console|DIRECT_B2B_HARDWARE|1199.00">
+            Beast TV Console &amp; MBCS System — $1,199.00 (Direct Hardware)
+          </option>
+          <option value="OTV-MED-SC-01|MED-ONPREM-01|Air-Gapped Hospital Medical Research Supercomputer|DIRECT_B2B_HARDWARE|24500.00">
+            Hospital On-Premises Medical Research Supercomputer — $24,500.00 (B2B PO)
+          </option>
+          <option value="OTV-POD-HOODIE-01|PF-54321-BLK|Old-Time Vibes Sovereign Pullover Hoodie|PRINTFUL|65.00">
+            Sovereign Pullover Hoodie — $65.00 (Printful POD)
+          </option>
+          <option value="OTV-VINYL-LP-01|KNK-LP-2026-01|Don't Need Your Sympathy — Collector Vinyl LP|KUNAKI|45.00">
+            Collector Vinyl LP (Original Music) — $45.00 (Kunaki Media)
+          </option>
+        </select>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="gatewayOverride">Fulfillment Gateway Rail</label>
+          <select id="gatewayOverride">
+            <option value="DIRECT_B2B_HARDWARE">Direct Hardware / B2B PO</option>
+            <option value="PRINTFUL">Printful Direct POD</option>
+            <option value="PRINTIFY">Printify Direct POD</option>
+            <option value="KUNAKI">Kunaki Physical Media</option>
+            <option value="WALMART">Walmart Marketplace Gateway</option>
+            <option value="AMAZON">Amazon Fulfillment Gateway</option>
+          </select>
+        </div>
+        <div>
+          <label for="custId">Customer ID (Required)</label>
+          <input type="text" id="custId" placeholder="CUST-OK-2026-0101" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="custName">Customer Name (Required)</label>
+          <input type="text" id="custName" placeholder="Full Legal Name or Hospital Entity" />
+        </div>
+        <div>
+          <label for="custAddr">Customer Address (Required)</label>
+          <input type="text" id="custAddr" placeholder="Street, City, State, ZIP" />
+        </div>
+      </div>
+
+      <div id="formError" style="color:#f87171; font-size:11px; display:none;"></div>
+
+      <button type="button" id="commitOrderBtn">Commit Order &amp; Compute Addendum V4 Split</button>
+    </section>
+
+    <!-- Right Column: Immutable Order Ledger & Addendum V4 Accounting -->
+    <section class="card">
+      <h2>2. Committed Order Ledger &amp; Addendum V4 Treasury Split</h2>
+      <p style="color:#a1a1aa; font-size:11px;">
+        10% Priority Family Trust (off the top) &bull; 15% AI Compute &bull; 5% Founder Draw &bull; 70% Operations
+      </p>
+
+      <div class="ledger-box" id="orderLedgerList"></div>
+
+      <div style="display:flex; gap:8px;">
+        <button type="button" id="exportOrdersBtn" class="btn-dark" style="flex:1;">Export Ledger JSON</button>
+        <button type="button" id="clearOrdersBtn" class="btn-dark" style="flex:1;">Clear Local Browser View</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p><strong>&copy; 2026 Old-Time Vibes LLC. All Rights Reserved.</strong> | &ldquo;Old Timers Never Die, Feel The Vibe Dead Or Alive&rdquo;</p>
+    <p>Sole Human Inventor &amp; CEO: Stanley Joseph Brown &bull; Ponca City &amp; McCord, Oklahoma &bull; <a href="https://genxnext.online">https://genxnext.online</a> &bull; Oldtimevibes1@gmail.com</p>
+  </footer>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'otv_agenic_orders_v1';
+      const catalogSelect = document.getElementById('catalogSelect');
+      const gatewaySelect = document.getElementById('gatewayOverride');
+      const formError = document.getElementById('formError');
+
+      catalogSelect.addEventListener('change', () => {
+        const parts = catalogSelect.value.split('|');
+        gatewaySelect.value = parts[3];
+      });
+
+      async function sha256Hex(str) {
+        const buf = new TextEncoder().encode(str);
+        const digest = await crypto.subtle.digest('SHA-256', buf);
+        return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      }
+
+      function loadOrders() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return [];
+      }
+
+      function saveOrders(list) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      }
+
+      function renderOrders() {
+        const list = loadOrders();
+        const box = document.getElementById('orderLedgerList');
+        if (!list.length) {
+          box.innerHTML = '<div style="color:#71717a;">No committed orders yet. Submit an order on the left to log a SHA-256 entry.</div>';
+          return;
+        }
+        box.innerHTML = list
+          .slice()
+          .reverse()
+          .map(
+            (o) => `
+          <div class="order-item">
+            <strong>[${o.gateway}] ${o.product_name}</strong> ($${o.gross_usd})<br/>
+            Product ID: <code>${o.product_id}</code> | Product #: <code>${o.product_number}</code><br/>
+            Customer: <strong>${o.customer_name}</strong> (ID: <code>${o.customer_id}</code>) &mdash; ${o.customer_address}<br/>
+            <span style="color:#fbbf24;">Addendum V4:</span> Trust $${o.splits.trust_10} | AI $${o.splits.ai_15} | Founder $${o.splits.founder_5} | Ops $${o.splits.ops_70}<br/>
+            <span class="hash">SHA-256: ${o.idempotency_sha256}</span>
+          </div>`
+          )
+          .join('');
+      }
+
+      document.getElementById('commitOrderBtn').addEventListener('click', async () => {
+        formError.style.display = 'none';
+        const [product_id, product_number, product_name, , priceStr] = catalogSelect.value.split('|');
+        const gateway = gatewaySelect.value;
+        const customer_id = document.getElementById('custId').value.trim();
+        const customer_name = document.getElementById('custName').value.trim();
+        const customer_address = document.getElementById('custAddr').value.trim();
+
+        if (!customer_id || !customer_name || !customer_address) {
+          formError.textContent = 'All required customer fields (Customer ID, Customer Name, Customer Address) must be entered.';
+          formError.style.display = 'block';
+          return;
+        }
+
+        const gross = Number(priceStr);
+        const ts = new Date().toISOString();
+        const idemHash = await sha256Hex(`${gateway}|${product_id}|${product_number}|${customer_id}|${gross.toFixed(2)}|${ts}`);
+
+        const record = {
+          gateway,
+          product_id,
+          product_name,
+          product_number,
+          customer_id,
+          customer_name,
+          customer_address,
+          gross_usd: gross.toFixed(2),
+          splits: {
+            trust_10: (gross * 0.1).toFixed(2),
+            ai_15: (gross * 0.15).toFixed(2),
+            founder_5: (gross * 0.05).toFixed(2),
+            ops_70: (gross * 0.7).toFixed(2)
+          },
+          idempotency_sha256: idemHash,
+          created_utc: ts
+        };
+
+        const orders = loadOrders();
+        orders.push(record);
+        saveOrders(orders);
+        document.getElementById('custId').value = '';
+        document.getElementById('custName').value = '';
+        document.getElementById('custAddr').value = '';
+        renderOrders();
+      });
+
+      document.getElementById('exportOrdersBtn').addEventListener('click', () => {
+        const orders = loadOrders();
+        const blob = new Blob([JSON.stringify({ entity: 'Old-Time Vibes LLC', orders }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `OTV-Agenic-Orders-${Date.now()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById('clearOrdersBtn').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        renderOrders();
+      });
+
+      renderOrders();
+    })();
+  </script>
+</body>
+</html>

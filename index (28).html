@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Old-Time Vibes | Music Store & Custom Guitars</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Stripe Script (Required for Buy Buttons) -->
+    <script async src="https://js.stripe.com/v3/buy-button.js"></script>
+    
+    <!-- Font Awesome for Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'vintage-gold': '#CC8847',
+                        'deep-wood': '#5e352d',
+                        'forest-green': '#385b3b',
+                        'cream-bg': '#f4f0e6',
+                        'dark-bg': '#1a1a1a',
+                        'dark-card': '#2d2d2d'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+        
+        /* --- GLOBAL STYLES (Old-Time Vibes Theme) --- */
+        body { 
+            font-family: 'Inter', sans-serif; 
+            /* Fallback color if image doesn't load */
+            background-color: #1a1a1a; 
+            color: white; 
+
+            /* --- BACKGROUND IMAGE SETUP --- */
+            /* 1. Dark gradient overlay for readability */
+            /* 2. Your specific image file */
+            background-image: 
+                linear-gradient(rgba(26, 26, 26, 0.85), rgba(26, 26, 26, 0.95)),
+                url('Index.html. Folder3_h ml image _url123.jpg');
+            
+            /* Ensures the image covers the whole screen */
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            
+            /* Keeps the image still while you scroll (Parallax effect) */
+            background-attachment: fixed;
+            
+            min-height: 100vh;
+        }
+        
+        /* --- Component Styles --- */
+        .btn-primary {
+            background-color: #CC8847; /* Vintage Gold */
+            color: #1a1a1a;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            background-color: white;
+            transform: translateY(-2px);
+        }
+        
+        /* Navigation Transitions */
+        .nav-link { 
+            color: #d1d5db; 
+            cursor: pointer; 
+            white-space: nowrap; 
+            transition: all 0.3s ease;
+        }
+        .nav-link:hover { 
+            color: #CC8847; 
+        }
+        .nav-link.active { 
+            color: #CC8847; 
+            border-bottom: 2px solid #CC8847;
+        }
+
+        .page-content { 
+            display: none; 
+            animation: fadeIn 0.5s ease-in-out;
+            min-height: calc(100vh - 200px); 
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cart Modal Styles */
+        #cart-modal {
+            display: none;
+            background-color: rgba(0,0,0,0.8);
+            backdrop-filter: blur(4px);
+        }
+        
+        /* Definition List Styling (Glossary) */
+        dl.glossary-list {
+            border-left: 4px solid #CC8847;
+            padding-left: 1.5rem;
+        }
+        dl.glossary-list dt {
+            font-weight: 700;
+            color: #CC8847;
+            margin-top: 1rem;
+            font-size: 1.1rem;
+        }
+        dl.glossary-list dd {
+            color: #d1d5db;
+            margin-left: 0;
+            margin-bottom: 0.5rem;
+            line-height: 1.6;
+        }
+        
+        .price-tag { 
+            color: #CC8847; 
+            font-weight: 700; 
+            font-size: 1.25rem; 
+        }
+
+        /* Admin Edit Overlay */
+        .admin-edit-overlay {
+            position: absolute;
+            inset: 0;
+            background-color: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.2s;
+            cursor: pointer;
+        }
+        .group:hover .admin-edit-overlay {
+            opacity: 1;
+        }
+
+        /* --- Header Scroll Animation --- */
+        #main-header {
+            transition: transform 0.3s ease-in-out;
+        }
+        /* This class is added by JS to hide the header */
+        .header-hidden {
+            transform: translateY(-100%);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- HEADER & NAVIGATION -->
+    <header id="main-header" class="bg-deep-wood shadow-2xl sticky top-0 z-40 border-b border-vintage-gold">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row justify-between items-center">
+            
+            <!-- Logo & Mobile Cart -->
+            <div class="flex justify-between w-full md:w-auto items-center mb-2 md:mb-0 gap-4">
+                <a href="#" onclick="showPage('home')" class="flex items-center gap-2 group">
+                    <img src="https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763540953617.jpg" alt="OTV Logo" class="h-12 w-12 rounded-full border-2 border-vintage-gold shadow-lg group-hover:scale-105 transition">
+                    <span class="font-bold text-xl tracking-wide hidden sm:block">Old-Time Vibes</span>
+                </a>
+                
+                <button onclick="toggleCart()" class="md:hidden bg-vintage-gold text-dark-bg font-bold py-1 px-3 rounded-full flex items-center shadow-lg active:scale-95 transition">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span id="cart-count-mobile" class="ml-1 bg-dark-bg text-white text-xs px-2 py-0.5 rounded-full">0</span>
+                </button>
+            </div>
+
+            <!-- Desktop Nav -->
+            <nav class="flex flex-wrap justify-center gap-4 text-sm font-medium">
+                <a onclick="showPage('home')" class="nav-link active">Home</a>
+                <a onclick="showPage('apparel')" class="nav-link">Apparel</a>
+                <a onclick="showPage('equipment')" class="nav-link">Music Store</a>
+                <a onclick="showPage('lessons')" class="nav-link">Lessons</a>
+                <a onclick="showPage('custom-shop')" class="nav-link">Build Guitar</a>
+                <a onclick="showPage('contact')" class="nav-link">Contact</a>
+                <a onclick="showPage('admin')" class="nav-link text-red-400 hover:text-red-300">Admin</a>
+            </nav>
+
+            <!-- Desktop Cart Button -->
+            <div class="hidden md:block ml-4">
+                <button onclick="toggleCart()" class="btn-primary font-bold py-2 px-4 rounded-full flex items-center shadow-lg">
+                    <i class="fas fa-shopping-cart mr-2"></i> Cart
+                    <span id="cart-count" class="ml-2 bg-dark-bg text-white text-xs px-2 py-1 rounded-full">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow container mx-auto p-4 sm:p-8">
+        
+        <!-- HOME PAGE -->
+        <section id="home-page" class="page-content" style="display: block;">
+            <div class="text-center pt-10 pb-12">
+                <div class="flex justify-center mb-8">
+                    <img src="https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763540953617.jpg" alt="Logo" class="h-56 w-56 rounded-full border-4 border-vintage-gold shadow-2xl">
+                </div>
+                <h1 class="text-5xl md:text-6xl font-extrabold text-white mb-6">Old-Time Vibes <span class="text-vintage-gold">Supply</span></h1>
+                <p class="text-gray-400 mb-10 text-xl max-w-2xl mx-auto">Authentic gear, vintage apparel, and master-crafted instruments.</p>
+                <div class="flex flex-wrap justify-center gap-4">
+                    <button onclick="showPage('equipment')" class="bg-forest-green hover:bg-vintage-gold text-white font-bold py-3 px-8 rounded-lg shadow-lg transition">Shop Gear</button>
+                    <button onclick="showPage('lessons')" class="btn-primary font-bold py-3 px-8 rounded-lg shadow-lg">Book Lessons</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- APPAREL PAGE -->
+        <section id="apparel-page" class="page-content">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-8 border-b border-gray-700 pb-4">
+                <h2 class="text-4xl font-bold text-white">Apparel Store</h2>
+                <div class="text-right">
+                    <span id="apparel-count" class="text-gray-400 block">Loading items...</span>
+                    <span id="admin-hint-apparel" class="text-xs text-vintage-gold hidden">Admin Mode: Click images to edit</span>
+                </div>
+            </div>
+            <div id="apparel-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        </section>
+
+        <!-- MUSIC STORE -->
+        <section id="equipment-page" class="page-content">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-8 border-b border-gray-700 pb-4">
+                <h2 class="text-4xl font-bold text-white">Music Store</h2>
+                <div class="text-right">
+                    <span id="store-count" class="text-gray-400 block">Loading items...</span>
+                    <span id="admin-hint-music" class="text-xs text-vintage-gold hidden">Admin Mode: Click images to edit</span>
+                </div>
+            </div>
+            <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        </section>
+
+        <!-- LESSONS PAGE -->
+        <section id="lessons-page" class="page-content">
+            <h2 class="text-4xl font-bold text-white mb-8 border-b border-gray-700 pb-4">Music Lessons</h2>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="bg-dark-card p-8 rounded-xl shadow-lg border-l-4 border-vintage-gold">
+                    <h3 class="text-2xl font-bold text-white mb-4">Guitar & Bass</h3>
+                    <p class="text-gray-400 mb-6">Master the fretboard with personalized instruction. From beginner chords to advanced theory.</p>
+                    <ul class="text-gray-300 mb-6 list-disc pl-5 space-y-2">
+                        <li>30 Minute Session: <span class="text-vintage-gold font-bold">$30</span></li>
+                        <li>60 Minute Session: <span class="text-vintage-gold font-bold">$50</span></li>
+                    </ul>
+                    <button onclick="addToCart('Guitar Lesson (1hr)', 50.00)" class="btn-primary font-bold py-2 px-6 rounded transition">Book Session</button>
+                </div>
+                
+                <div class="bg-dark-card p-8 rounded-xl shadow-lg border-l-4 border-forest-green">
+                    <h3 class="text-2xl font-bold text-white mb-4">Luthier Workshop</h3>
+                    <p class="text-gray-400 mb-6">Learn how to maintain, setup, and repair your own instruments in our workshop.</p>
+                    <ul class="text-gray-300 mb-6 list-disc pl-5 space-y-2">
+                         <li>Group Class: <span class="text-vintage-gold font-bold">$100</span></li>
+                    </ul>
+                    <button onclick="addToCart('Luthier Workshop', 100.00)" class="bg-forest-green text-white font-bold py-2 px-6 rounded hover:bg-vintage-gold transition">Reserve Spot</button>
+                </div>
+            </div>
+            
+            <!-- GLOSSARY -->
+            <div class="mt-12 bg-dark-card p-8 rounded-xl shadow-lg">
+                <h3 class="text-2xl font-bold text-white mb-6">Glossary of Terms</h3>
+                <dl class="glossary-list">
+                    <dt>Action</dt>
+                    <dd>The distance between the strings and the fretboard. High action makes playing harder; low action is faster but may buzz.</dd>
+
+                    <dt>Intonation</dt>
+                    <dd>The accuracy of pitch at every fret. If intonation is off, the guitar will sound out of tune higher up the neck.</dd>
+
+                    <dt>Relic</dt>
+                    <dd>A process of artificially aging a guitar to give it a vintage, worn-in look and feel.</dd>
+
+                    <dt>Truss Rod</dt>
+                    <dd>A metal rod inside the neck used to adjust the curvature (relief) to counteract string tension.</dd>
+                </dl>
+            </div>
+        </section>
+
+        <!-- CUSTOM SHOP PAGE -->
+        <section id="custom-shop-page" class="page-content">
+            <h2 class="text-4xl font-bold text-white mb-8 border-b border-gray-700 pb-4">Custom Shop</h2>
+            <div class="bg-dark-card p-8 rounded-xl flex flex-col md:flex-row gap-8 items-center shadow-xl">
+                <div class="md:w-1/2">
+                    <h3 class="text-3xl text-vintage-gold font-bold mb-3">Build Inquiry</h3>
+                    <p class="text-gray-300 mb-4">Our master luthiers can build your dream instrument from scratch.</p>
+                    <p class="text-gray-400 mb-6">Base models start at <span class="text-white font-bold">$2,500</span>. A non-refundable deposit is required to begin the design process.</p>
+                    <button onclick="addToCart('Custom Build Deposit', 500.00)" class="btn-primary font-bold py-3 px-8 rounded transition">Pay Deposit ($500)</button>
+                </div>
+                <div class="md:w-1/2">
+                    <img src="https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763833868666.jpg" class="rounded-lg shadow-lg w-full h-64 object-cover">
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACT PAGE -->
+        <section id="contact-page" class="page-content">
+            <h2 class="text-4xl font-bold text-white mb-8 border-b border-gray-700 pb-4">Contact</h2>
+            <div class="text-white bg-dark-card p-8 rounded-xl shadow-lg max-w-2xl mx-auto">
+                <p class="text-xl mb-4 flex items-center gap-3">
+                    <i class="fas fa-envelope text-vintage-gold"></i>
+                    <a href="mailto:oldtimevibes1@gmail.com" class="hover:text-vintage-gold transition">oldtimevibes1@gmail.com</a>
+                </p>
+                <p class="text-xl flex items-center gap-3">
+                    <i class="fas fa-phone text-vintage-gold"></i>
+                    <span class="text-vintage-gold font-bold">(580) 485-9474</span>
+                </p>
+                <div class="mt-8 border-t border-gray-700 pt-6">
+                    <p class="text-gray-400 flex items-center gap-3">
+                        <i class="fas fa-clock text-gray-500"></i>
+                        Shop Hours: Mon-Fri 10am - 6pm
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ADMIN PAGE -->
+        <section id="admin-page" class="page-content">
+            <div class="max-w-2xl mx-auto bg-dark-card p-8 rounded-lg shadow-2xl border border-gray-700 mt-8">
+                <h2 class="text-3xl font-bold text-white mb-6 border-b border-vintage-gold pb-2">Admin Dashboard</h2>
+                
+                <!-- Login Form -->
+                <div id="admin-login" class="block">
+                    <p class="text-gray-300 mb-4">Enter admin password to manage inventory.</p>
+                    <input type="password" id="admin-pass" class="w-full p-3 rounded bg-gray-900 border border-gray-600 text-white mb-4 focus:border-vintage-gold outline-none" placeholder="Password (admin123)">
+                    <button onclick="checkAdmin()" class="btn-primary font-bold px-6 py-2 rounded transition w-full">Login</button>
+                    <p id="login-error" class="text-red-500 mt-2 text-sm hidden">Incorrect password.</p>
+                </div>
+
+                <!-- Admin Panel (Hidden until logged in) -->
+                <div id="admin-panel" class="hidden space-y-6">
+                    <div class="bg-green-900/30 p-4 rounded border border-green-800 text-green-200 text-sm flex justify-between items-center">
+                        <span><i class="fas fa-check-circle mr-2"></i> Logged in as Administrator</span>
+                        <span class="text-xs text-gray-400">Click images in store to edit</span>
+                    </div>
+
+                    <!-- Generate 50 Items Button -->
+                    <div class="bg-gray-800 p-4 rounded border border-gray-700">
+                        <h4 class="font-bold text-white mb-2">Mass Inventory Tools</h4>
+                        <button onclick="generateDemoItems()" class="bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold py-2 px-4 rounded w-full">
+                            Generate 50 Demo Items (Test Capacity)
+                        </button>
+                        <p class="text-xs text-gray-500 mt-2">Adds 50 random products to verify the page holds them correctly.</p>
+                    </div>
+
+                    <hr class="border-gray-700">
+
+                    <div>
+                        <h3 class="text-xl font-bold text-white mb-2">Manage Product</h3>
+                        <p class="text-sm text-gray-400 mb-4">Enter an existing ID to update it, or leave ID blank to create a new item.</p>
+                        
+                        <!-- SLOTS -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-gray-400 text-sm mb-1">Product ID (For Updates)</label>
+                                <input type="text" id="inp-id" placeholder="Paste ID here to update" class="w-full p-2 rounded bg-gray-900 text-white border border-gray-600 focus:border-vintage-gold outline-none font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-gray-400 text-sm mb-1">Inventory Tag</label>
+                                <input type="text" id="inp-tag" placeholder="e.g. Sale, Low Stock" class="w-full p-2 rounded bg-gray-900 text-white border border-gray-600 focus:border-vintage-gold outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Name & Price -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                            <div>
+                                <label class="block text-gray-400 text-sm mb-1">Product Name</label>
+                                <input type="text" id="inp-name" placeholder="e.g. Vintage Cap" class="w-full p-2 rounded bg-gray-900 text-white border border-gray-600 focus:border-vintage-gold outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-gray-400 text-sm mb-1">Price ($)</label>
+                                <input type="number" id="inp-price" placeholder="0.00" class="w-full p-2 rounded bg-gray-900 text-white border border-gray-600 focus:border-vintage-gold outline-none">
+                            </div>
+                        </div>
+                        
+                        <!-- Category Selection -->
+                        <div class="mt-4">
+                            <label class="block text-gray-400 text-sm mb-1">Category</label>
+                            <select id="inp-category" class="w-full p-2 rounded bg-gray-900 text-white border border-gray-600 focus:border-vintage-gold outline-none">
+                                <option value="music">Music Store</option>
+                                <option value="apparel">Apparel</option>
+                            </select>
+                        </div>
+
+                        <button onclick="saveProduct()" class="bg-forest-green text-white px-6 py-3 rounded font-bold w-full hover:bg-green-600 transition mt-4">
+                            <i class="fas fa-save mr-2"></i> Save / Update Product
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    
+    <!-- FOOTER -->
+    <footer class="bg-black text-center p-6 text-sm text-gray-500 border-t border-gray-800">
+        &copy; 2025 Old-Time Vibes. All rights reserved.
+    </footer>
+
+    <!-- CART MODAL -->
+    <div id="cart-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl w-full max-w-md p-6 shadow-2xl relative text-left animate-bounce-in">
+            <div class="flex justify-between items-center border-b pb-4 mb-4">
+                <h2 class="text-2xl font-bold text-dark-bg">Your Cart</h2>
+                <button onclick="toggleCart()" class="text-gray-500 hover:text-red-600 font-bold text-2xl">&times;</button>
+            </div>
+            
+            <div id="cart-items-container" class="space-y-4 max-h-64 overflow-y-auto mb-4 custom-scrollbar">
+                <p class="text-gray-500 text-center italic py-4">Your cart is empty.</p>
+            </div>
+            
+            <div class="border-t pt-4 bg-gray-50">
+                <div class="flex justify-between text-xl font-bold text-dark-bg mb-4">
+                    <span>Total:</span>
+                    <span id="cart-total">$0.00</span>
+                </div>
+                <button onclick="alert('Proceeding to Stripe Checkout...')" 
+                    class="btn-primary w-full font-bold py-3 rounded-lg text-lg shadow-md"
+                    id="checkout-btn">
+                    Checkout Now
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- 1. DOM REFERENCES ---
+        const DOM = {
+            header: document.getElementById('main-header'),
+            cartModal: document.getElementById('cart-modal'),
+            cartCount: document.getElementById('cart-count'),
+            cartCountMobile: document.getElementById('cart-count-mobile'),
+            adminPassInput: document.getElementById('admin-pass'),
+            checkoutBtn: document.getElementById('checkout-btn')
+        };
+
+        // --- 2. DATA & STATE ---
+        let cart = [];
+        let isAdmin = false; 
+        
+        // PUBLISHABLE KEY from your file (sta (5).docx)
+        const stripePublicKey = "pk_live_51SX2E1IBMzln5OyFhNDFITa7IzBbg2KTXfGv8GQsaxXIQ7gXjKX4b7I2AdESOh0E6rk4btLdpGhYPNSo60A1LZdN00WvjfTKoM";
+
+        let products = [
+            {
+                id: 1,
+                name: "Ernie Ball Slinky Strings",
+                price: 7.99,
+                category: "music",
+                tag: "Best Seller",
+                image: "https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763835000076.jpg"
+            },
+            {
+                id: 2,
+                name: "Snark Clip-on Tuner",
+                price: 19.99,
+                category: "music",
+                image: "https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763833120649.jpg"
+            },
+            {
+                id: 3,
+                name: "Boss SD-1 Overdrive",
+                price: 64.99,
+                category: "music",
+                image: "https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763831585495.jpg"
+            },
+            {
+                id: 4,
+                name: "Vintage Acoustic 1970",
+                price: 450.00,
+                category: "music",
+                tag: "Vintage",
+                // Stripe Button ID from file 'sta (5).docx'
+                stripeBuyId: "buy_btn_1SZZVkIBMzln5OyFQRCqV3vc", 
+                image: "https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763833868666.jpg"
+            },
+            {
+                id: 5,
+                name: "Classic Beanie (Gold)",
+                price: 25.00,
+                category: "apparel",
+                // Stripe Button ID from 'button (4).docx'
+                stripeBuyId: "buy_btn_1SZUPFIBMzln5OyFVhMVc7P6",
+                image: "https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763833390407.jpg"
+            },
+            {
+                id: 6,
+                name: "Classic Beanie (Grey)",
+                price: 25.00,
+                category: "apparel",
+                // Stripe Button ID from 'button (4).docx'
+                stripeBuyId: "buy_btn_1SZUL8IBMzln5OyFZRuPqcLF",
+                image: "https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763833330541.jpg"
+            },
+             {
+                id: 7,
+                name: "OTV Pullover (Black)",
+                price: 55.00,
+                category: "apparel",
+                tag: "New",
+                // Stripe Button ID from 'sta (5).docx'
+                stripeBuyId: "buy_btn_1SZZGnIBMzln5OyFD7NM5ZuM",
+                image: "https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763835069468.jpg"
+            },
+            {
+                id: 8,
+                name: "OTV Pullover (Grey)",
+                price: 55.00,
+                category: "apparel",
+                // Stripe Button ID from 'sta (5).docx'
+                stripeBuyId: "buy_btn_1SZZOQIBMzln5OyFhdaLg3Sh",
+                image: "https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763835000076.jpg"
+            }
+        ];
+
+        // --- 3. NAVIGATION LOGIC ---
+        function showPage(pageId) {
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.style.display = 'none';
+            });
+            
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            const target = document.getElementById(pageId + '-page');
+            if (target) {
+                target.style.display = 'block';
+            }
+            
+            const activeLinks = document.querySelectorAll(`.nav-link[onclick*="${pageId}"]`);
+            activeLinks.forEach(link => link.classList.add('active'));
+
+            if(pageId === 'equipment' || pageId === 'apparel') {
+                renderInventory();
+            }
+            
+            if(pageId === 'admin' && !isAdmin) {
+                setTimeout(() => DOM.adminPassInput.focus(), 100);
+            }
+
+            DOM.cartModal.style.display = 'none';
+        }
+
+        // --- 4. RENDERING LOGIC (Updated with Stripe Buttons) ---
+        function renderInventory() {
+            if(isAdmin) {
+                document.getElementById('admin-hint-music').classList.remove('hidden');
+                document.getElementById('admin-hint-apparel').classList.remove('hidden');
+            }
+
+            // Render Music
+            const musicGrid = document.getElementById('gallery-grid');
+            const musicCount = document.getElementById('store-count');
+            
+            const musicItems = products.filter(p => p.category === 'music');
+            if(musicCount) musicCount.innerText = `${musicItems.length} Items Available`;
+            
+            if(musicGrid) {
+                musicGrid.innerHTML = generateCardsHTML(musicItems);
+            }
+
+            // Render Apparel
+            const apparelGrid = document.getElementById('apparel-grid');
+            const apparelCount = document.getElementById('apparel-count');
+
+            const apparelItems = products.filter(p => p.category === 'apparel');
+            if(apparelCount) apparelCount.innerText = `${apparelItems.length} Items Available`;
+
+            if(apparelGrid) {
+                apparelGrid.innerHTML = generateCardsHTML(apparelItems);
+            }
+        }
+
+        function generateCardsHTML(items) {
+             if(items.length === 0) return '<p class="text-gray-500">No items found.</p>';
+             
+             return items.map(item => {
+                 let adminOverlay = '';
+                 if(isAdmin) {
+                     adminOverlay = `
+                        <div class="admin-edit-overlay" onclick="adminUpdateImage('${item.id}', event)">
+                            <div class="bg-white text-dark-bg p-2 rounded font-bold shadow-lg flex items-center gap-2">
+                                <i class="fas fa-camera"></i> Change Image
+                            </div>
+                        </div>
+                     `;
+                 }
+
+                 // DECISION: If item has a specific Stripe Button ID, render it.
+                 // Otherwise, render standard "Add to Cart" button.
+                 let actionButton = '';
+                 
+                 if (item.stripeBuyId) {
+                     // Renders the Stripe Widget directly
+                     actionButton = `
+                        <div class="mt-3">
+                            <stripe-buy-button
+                              buy-button-id="${item.stripeBuyId}"
+                              publishable-key="${stripePublicKey}"
+                            >
+                            </stripe-buy-button>
+                        </div>
+                     `;
+                 } else {
+                     // Standard Add to Cart
+                     actionButton = `
+                        <button onclick="addToCart('${item.name.replace(/'/g, "\\'")}', ${item.price})" 
+                            class="mt-3 w-full bg-gray-700 text-white font-bold py-2 rounded hover:bg-vintage-gold hover:text-dark-bg transition">
+                            Add to Cart
+                        </button>
+                     `;
+                 }
+
+                 return `
+                <div class="bg-dark-card rounded-lg p-4 border border-transparent hover:border-vintage-gold transition duration-300 shadow-lg flex flex-col h-full relative">
+                    ${item.tag ? `<span class="absolute top-2 right-2 z-10 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded shadow animate-pulse pointer-events-none">${item.tag}</span>` : ''}
+                    
+                    <div class="h-48 w-full bg-gray-800 rounded mb-4 overflow-hidden relative group">
+                        <img src="${item.image}" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                        ${adminOverlay}
+                    </div>
+                    
+                    <h3 class="text-white font-bold mt-2 text-lg leading-tight flex-grow">${item.name}</h3>
+                    <div class="flex justify-between items-center mt-2">
+                        <p class="price-tag">$${item.price.toFixed(2)}</p>
+                        ${isAdmin ? `<span class="text-xs text-vintage-gold font-mono cursor-pointer" onclick="fillAdminForm('${item.id}')">Edit Info</span>` : ''}
+                    </div>
+                    
+                    ${actionButton}
+                </div>
+            `}).join('');
+        }
+
+        // --- 5. CART LOGIC ---
+        function addToCart(name, price) {
+            let existingItem = cart.find(item => item.name === name);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ name: name, price: price, quantity: 1 });
+            }
+            updateCartUI();
+            
+            if(DOM.cartModal.style.display !== 'flex') {
+                 DOM.cartModal.style.display = 'flex';
+            }
+        }
+
+        function changeQuantity(name, change) {
+            let item = cart.find(i => i.name === name);
+            if(item) {
+                item.quantity += change;
+                if(item.quantity <= 0) {
+                    cart = cart.filter(i => i.name !== name);
+                }
+            }
+            updateCartUI();
+        }
+
+        function toggleCart() {
+            if (DOM.cartModal.style.display === 'flex') {
+                DOM.cartModal.style.display = 'none';
+            } else {
+                updateCartUI();
+                DOM.cartModal.style.display = 'flex';
+            }
+        }
+
+        function updateCartUI() {
+            const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+            
+            DOM.cartCount.innerText = count;
+            DOM.cartCountMobile.innerText = count;
+            
+            const list = document.getElementById('cart-items-container');
+            const totalDisplay = document.getElementById('cart-total');
+            list.innerHTML = '';
+            
+            let total = 0;
+            
+            if (cart.length === 0) {
+                list.innerHTML = '<p class="text-gray-500 text-center italic py-4">Your cart is empty.</p>';
+            } else {
+                list.innerHTML = cart.map((item) => {
+                    const itemTotal = item.price * item.quantity;
+                    total += itemTotal;
+                    
+                    return `
+                        <div class="flex justify-between items-center text-sm border-b border-gray-100 pb-2 mb-2">
+                            <div class="w-1/2">
+                                <span class="text-gray-800 font-medium block truncate">${item.name}</span>
+                                <span class="text-xs text-gray-500">$${item.price.toFixed(2)} each</span>
+                            </div>
+                            
+                            <div class="flex items-center gap-3">
+                                <div class="flex items-center bg-gray-100 rounded">
+                                    <button onclick="changeQuantity('${item.name.replace(/'/g, "\\'")}', -1)" class="px-2 py-1 text-gray-600 hover:text-red-600 font-bold">-</button>
+                                    <span class="px-2 font-mono text-gray-800">${item.quantity}</span>
+                                    <button onclick="changeQuantity('${item.name.replace(/'/g, "\\'")}', 1)" class="px-2 py-1 text-gray-600 hover:text-green-600 font-bold">+</button>
+                                </div>
+                                
+                                <span class="text-gray-800 font-bold w-16 text-right">$${itemTotal.toFixed(2)}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            totalDisplay.innerText = '$' + total.toFixed(2);
+        }
+
+        // --- CART CHECKOUT ACTION ---
+        DOM.checkoutBtn.addEventListener('click', () => {
+            // Redirects to general Stripe Checkout link
+            window.location.href = "https://buy.stripe.com/28E14oaGv8Sn2ow8M29Ve0o";
+        });
+
+        // --- 6. ADMIN LOGIC ---
+        function checkAdmin() {
+            const pass = DOM.adminPassInput.value;
+            const errorMsg = document.getElementById('login-error');
+            
+            if(pass === "admin123") {
+                isAdmin = true; 
+                document.getElementById('admin-login').classList.add('hidden');
+                document.getElementById('admin-panel').classList.remove('hidden');
+                errorMsg.classList.add('hidden');
+                
+                renderInventory();
+                
+                alert("Admin Mode Active: You can now click images in the store to edit them.");
+            } else {
+                errorMsg.classList.remove('hidden');
+            }
+        }
+
+        function adminUpdateImage(id, event) {
+            event.stopPropagation();
+            
+            const product = products.find(p => p.id == id);
+            if(!product) return;
+
+            const newUrl = prompt(`Enter new image URL for "${product.name}":`, product.image);
+            
+            if(newUrl && newUrl.trim() !== "") {
+                product.image = newUrl;
+                renderInventory();
+                alert("Image updated successfully!");
+            }
+        }
+        
+        function fillAdminForm(id) {
+            const product = products.find(p => p.id == id);
+            if(product) {
+                document.getElementById('inp-id').value = product.id;
+                document.getElementById('inp-name').value = product.name;
+                document.getElementById('inp-price').value = product.price;
+                document.getElementById('inp-tag').value = product.tag || '';
+                document.getElementById('inp-category').value = product.category;
+                showPage('admin'); 
+            }
+        }
+
+        function saveProduct() {
+            const name = document.getElementById('inp-name').value;
+            const price = parseFloat(document.getElementById('inp-price').value);
+            const category = document.getElementById('inp-category').value;
+            const manualId = document.getElementById('inp-id').value.trim();
+            const tag = document.getElementById('inp-tag').value;
+            
+            if(!name || !price) {
+                alert("Please provide a Name and a valid Price.");
+                return;
+            }
+
+            let existingIndex = -1;
+            if(manualId) {
+                existingIndex = products.findIndex(p => p.id == manualId);
+            }
+
+            if(existingIndex > -1) {
+                let existing = products[existingIndex];
+                products[existingIndex] = {
+                    ...existing,
+                    name: name,
+                    price: price,
+                    category: category,
+                    tag: tag
+                };
+                alert(`Updated product: ${name}`);
+            } else {
+                let defaultImg = "https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763833070351.jpg"; 
+                if(category === 'music') {
+                    defaultImg = "https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763833868666.jpg"; 
+                }
+
+                products.push({
+                    id: manualId || Date.now(), 
+                    name: name,
+                    price: price,
+                    category: category,
+                    image: defaultImg,
+                    tag: tag 
+                });
+                alert(`Product added to ${category === 'music' ? 'Music Store' : 'Apparel Store'}!`);
+            }
+            
+            document.getElementById('inp-name').value = "";
+            document.getElementById('inp-price').value = "";
+            document.getElementById('inp-id').value = "";
+            document.getElementById('inp-tag').value = "";
+        }
+        
+        function generateDemoItems() {
+            const adjectives = ["Vintage", "Custom", "Worn", "New", "Rare", "Signed", "Mint", "Used"];
+            const nouns = ["Strap", "Pedal", "Pick", "Capo", "Cable", "Slide", "Stand", "Case"];
+            
+            for(let i=0; i<50; i++) {
+                const isMusic = Math.random() > 0.5;
+                const name = `${adjectives[Math.floor(Math.random()*adjectives.length)]} ${nouns[Math.floor(Math.random()*nouns.length)]} #${i+1}`;
+                
+                products.push({
+                    id: `demo-${Date.now()}-${i}`,
+                    name: name,
+                    price: parseFloat((Math.random() * 50 + 5).toFixed(2)),
+                    category: isMusic ? 'music' : 'apparel',
+                    tag: Math.random() > 0.8 ? "Sale" : "",
+                    image: isMusic ? "https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763833120649.jpg" : "https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763835069468.jpg"
+                });
+            }
+            alert("Generated 50 demo items! Check the store tabs.");
+            renderInventory();
+        }
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            showPage('home');
+            
+            // --- SCROLL LOGIC ---
+            let lastScrollTop = 0;
+            
+            window.addEventListener('scroll', () => {
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Old-Time Vibes | Music Store & Custom Guitars</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Stripe Script (Required for Buy Buttons) -->
+    <script async src="https://js.stripe.com/v3/buy-button.js"></script>
+    
+    <!-- Font Awesome for Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'vintage-gold': '#CC8847',
+                        'deep-wood': '#5e352d',
+                        'forest-green': '#385b3b',
+                        'cream-bg': '#f4f0e6',
+                        'dark-bg': '#1a1a1a',
+                        'dark-card': '#2d2d2d'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+        
+        /* --- GLOBAL STYLES (Old-Time Vibes Theme) --- */
+        body { 
+            font-family: 'Inter', sans-serif; 
+            /* Fallback color if image doesn't load */
+            background-color: #1a1a1a; 
+            color: white; 
+
+            /* --- BACKGROUND IMAGE SETUP --- */
+            /* 1. Dark gradient overlay for readability */
+            /* 2. Your specific image file */
+            background-image: 
+                linear-gradient(rgba(26, 26, 26, 0.85), rgba(26, 26, 26, 0.95)),
+                url('Index.html. Folder3_h ml image _url123.jpg');
+            
+            /* Ensures the image covers the whole screen */
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            
+            /* Keeps the image still while you scroll (Parallax effect) */
+            background-attachment: fixed;
+            
+            min-height: 100vh;
+        }
+        
+        /* --- Component Styles --- */
+        .btn-primary {
+            background-color: #CC8847; /* Vintage Gold */
+            color: #1a1a1a;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            background-color: white;
+            transform: translateY(-2px);
+        }
+        
+        /* Navigation Transitions */
+        .nav-link { 
+            color: #d1d5db; 
+            cursor: pointer; 
+            white-space: nowrap; 
+            transition: all 0.3s ease;
+        }
+        .nav-link:hover { 
+            color: #CC8847; 
+        }
+        .nav-link.active { 
+            color: #CC8847; 
+            border-bottom: 2px solid #CC8847;
+        }
+
+        .page-content { 
+            display: none; 
+            animation: fadeIn 0.5s ease-in-out;
+            min-height: calc(100vh - 200px); 
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cart Modal Styles */
+        #cart-modal {
+            display: none;
+            background-color: rgba(0,0,0,0.8);
+            backdrop-filter: blur(4px);
+        }
+        
+        /* Definition List Styling (Glossary) */
+        dl.glossary-list {
+            border-left: 4px solid #CC8847;
+            padding-left: 1.5rem;
+        }
+        dl.glossary-list dt {
+            font-weight: 700;
+            color: #CC8847;
+            margin-top: 1rem;
+            font-size: 1.1rem;
+        }
+        dl.glossary-list dd {
+            color: #d1d5db;
+            margin-left: 0;
+            margin-bottom: 0.5rem;
+            line-height: 1.6;
+        }
+        
+        .price-tag { 
+            color: #CC8847; 
+            font-weight: 700; 
+            font-size: 1.25rem; 
+        }
+
+        /* Admin Edit Overlay */
+        .admin-edit-overlay {
+            position: absolute;
+            inset: 0;
+            background-color: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.2s;
+            cursor: pointer;
+        }
+        .group:hover .admin-edit-overlay {
+            opacity: 1;
+        }
+
+        /* --- Header Scroll Animation --- */
+        #main-header {
+            transition: transform 0.3s ease-in-out;
+        }
+        /* This class is added by JS to hide the header */
+        .header-hidden {
+            transform: translateY(-100%);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- HEADER & NAVIGATION -->
+    <header id="main-header" class="bg-deep-wood shadow-2xl sticky top-0 z-40 border-b border-vintage-gold">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row justify-between items-center">
+            
+            <!-- Logo & Mobile Cart -->
+            <div class="flex justify-between w-full md:w-auto items-center mb-2 md:mb-0 gap-4">
+                <a href="#" onclick="showPage('home')" class="flex items-center gap-2 group">
+                    <img src="https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763540953617.jpg" alt="OTV Logo" class="h-12 w-12 rounded-full border-2 border-vintage-gold shadow-lg group-hover:scale-105 transition">
+                    <span class="font-bold text-xl tracking-wide hidden sm:block">Old-Time Vibes</span>
+                </a>
+                
+                <button onclick="toggleCart()" class="md:hidden bg-vintage-gold text-dark-bg font-bold py-1 px-3 rounded-full flex items-center shadow-lg active:scale-95 transition">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span id="cart-count-mobile" class="ml-1 bg-dark-bg text-white text-xs px-2 py-0.5 rounded-full">0</span>
+                </button>
+            </div>
+
+            <!-- Desktop Nav -->
+            <nav class="flex flex-wrap justify-center gap-4 text-sm font-medium">
+                <a onclick="showPage('home')" class="nav-link active">Home</a>
+                <a onclick="showPage('apparel')" class="nav-link">Apparel</a>
+                <a onclick="showPage('equipment')" class="nav-link">Music Store</a>
+                <a onclick="showPage('lessons')" class="nav-link">Lessons</a>
+                <a onclick="showPage('custom-shop')" class="nav-link">Build Guitar</a>
+                <a onclick="showPage('contact')" class="nav-link">Contact</a>
+                <a onclick="showPage('admin')" class="nav-link text-red-400 hover:text-red-300">Admin</a>
+            </nav>
+
+            <!-- Desktop Cart Button -->
+            <div class="hidden md:block ml-4">
+                <button onclick="toggleCart()" class="btn-primary font-bold py-2 px-4 rounded-full flex items-center shadow-lg">
+                    <i class="fas fa-shopping-cart mr-2"></i> Cart
+                    <span id="cart-count" class="ml-2 bg-dark-bg text-white text-xs px-2 py-1 rounded-full">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow container mx-auto p-4 sm:p-8">
+        
+        <!-- HOME PAGE -->
+        <section id="home-page" class="page-content" style="display: block;">
+            <div class="text-center pt-10 pb-12">
+                <div class="flex justify-center mb-8">
+                    <img src="https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763540953617.jpg" alt="Logo" class="h-56 w-56 rounded-full border-4 border-vintage-gold shadow-2xl">
+                </div>
+                <h1 class="text-5xl md:text-6xl font-extrabold text-white mb-6">Old-Time Vibes <span class="text-vintage-gold">Supply</span></h1>
+                <p class="text-gray-400 mb-10 text-xl max-w-2xl mx-auto">Authentic gear, vintage apparel, and master-crafted instruments.</p>
+                <div class="flex flex-wrap justify-center gap-4">
+                    <button onclick="showPage('equipment')" class="bg-forest-green hover:bg-vintage-gold text-white font-bold py-3 px-8 rounded-lg shadow-lg transition">Shop Gear</button>
+                    <button onclick="showPage('lessons')" class="btn-primary font-bold py-3 px-8 rounded-lg shadow-lg">Book Lessons</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- APPAREL PAGE -->
+        <section id="apparel-page" class="page-content">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-8 border-b border-gray-700 pb-4">
+                <h2 class="text-4xl font-bold text-white">Apparel Store</h2>
+                <div class="text-right">
+                    <span id="apparel-count" class="text-gray-400 block">Loading items...</span>
+                    <span id="admin-hint-apparel" class="text-xs text-vintage-gold hidden">Admin Mode: Click images to edit</span>
+                </div>
+            </div>
+            <div id="apparel-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        </section>
+
+        <!-- MUSIC STORE -->
+        <section id="equipment-page" class="page-content">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-8 border-b border-gray-700 pb-4">
+                <h2 class="text-4xl font-bold text-white">Music Store</h2>
+                <div class="text-right">
+                    <span id="store-count" class="text-gray-400 block">Loading items...</span>
+                    <span id="admin-hint-music" class="text-xs text-vintage-gold hidden">Admin Mode: Click images to edit</span>
+                </div>
+            </div>
+            <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        </section>
+
+        <!-- LESSONS PAGE -->
+        <section id="lessons-page" class="page-content">
+            <h2 class="text-4xl font-bold text-white mb-8 border-b border-gray-700 pb-4">Music Lessons</h2>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="bg-dark-card p-8 rounded-xl shadow-lg border-l-4 border-vintage-gold">
+                    <h3 class="text-2xl font-bold text-white mb-4">Guitar & Bass</h3>
+                    <p class="text-gray-400 mb-6">Master the fretboard with personalized instruction. From beginner chords to advanced theory.</p>
+                    <ul class="text-gray-300 mb-6 list-disc pl-5 space-y-2">
+                        <li>30 Minute Session: <span class="text-vintage-gold font-bold">$30</span></li>
+                        <li>60 Minute Session: <span class="text-vintage-gold font-bold">$50</span></li>
+                    </ul>
+                    <button onclick="addToCart('Guitar Lesson (1hr)', 50.00)" class="btn-primary font-bold py-2 px-6 rounded transition">Book Session</button>
+                </div>
+                
+                <div class="bg-dark-card p-8 rounded-xl shadow-lg border-l-4 border-forest-green">
+                    <h3 class="text-2xl font-bold text-white mb-4">Luthier Workshop</h3>
+                    <p class="text-gray-400 mb-6">Learn how to maintain, setup, and repair your own instruments in our workshop.</p>
+                    <ul class="text-gray-300 mb-6 list-disc pl-5 space-y-2">
+                         <li>Group Class: <span class="text-vintage-gold font-bold">$100</span></li>
+                    </ul>
+                    <button onclick="addToCart('Luthier Workshop', 100.00)" class="bg-forest-green text-white font-bold py-2 px-6 rounded hover:bg-vintage-gold transition">Reserve Spot</button>
+                </div>
+            </div>
+            
+            <!-- GLOSSARY -->
+            <div class="mt-12 bg-dark-card p-8 rounded-xl shadow-lg">
+                <h3 class="text-2xl font-bold text-white mb-6">Glossary of Terms</h3>
+                <dl class="glossary-list">
+                    <dt>Action</dt>
+                    <dd>The distance between the strings and the fretboard. High action makes playing harder; low action is faster but may buzz.</dd>
+
+                    <dt>Intonation</dt>
+                    <dd>The accuracy of pitch at every fret. If intonation is off, the guitar will sound out of tune higher up the neck.</dd>
+
+                    <dt>Relic</dt>
+                    <dd>A process of artificially aging a guitar to give it a vintage, worn-in look and feel.</dd>
+
+                    <dt>Truss Rod</dt>
+                    <dd>A metal rod inside the neck used to adjust the curvature (relief) to counteract string tension.</dd>
+                </dl>
+            </div>
+        </section>
+
+        <!-- CUSTOM SHOP PAGE -->
+        <section id="custom-shop-page" class="page-content">
+            <h2 class="text-4xl font-bold text-white mb-8 border-b border-gray-700 pb-4">Custom Shop</h2>
+            <div class="bg-dark-card p-8 rounded-xl flex flex-col md:flex-row gap-8 items-center shadow-xl">
+                <div class="md:w-1/2">
+                    <h3 class="text-3xl text-vintage-gold font-bold mb-3">Build Inquiry</h3>
+                    <p class="text-gray-300 mb-4">Our master luthiers can build your dream instrument from scratch.</p>
+                    <p class="text-gray-400 mb-6">Base models start at <span class="text-white font-bold">$2,500</span>. A non-refundable deposit is required to begin the design process.</p>
+                    <button onclick="addToCart('Custom Build Deposit', 500.00)" class="btn-primary font-bold py-3 px-8 rounded transition">Pay Deposit ($500)</button>
+                </div>
+                <div class="md:w-1/2">
+                    <img src="https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763833868666.jpg" class="rounded-lg shadow-lg w-full h-64 object-cover">
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACT PAGE -->
+        <section id="contact-page" class="page-content">
+            <h2 class="text-4xl font-bold text-white mb-8 border-b border-gray-700 pb-4">Contact</h2>
+            <div class="text-white bg-dark-card p-8 rounded-xl shadow-lg max-w-2xl mx-auto">
+                <p class="text-xl mb-4 flex items-center gap-3">
+                    <i class="fas fa-envelope text-vintage-gold"></i>
+                    <a href="mailto:oldtimevibes1@gmail.com" class="hover:text-vintage-gold transition">oldtimevibes1@gmail.com</a>
+                </p>
+                <p class="text-xl flex items-center gap-3">
+                    <i class="fas fa-phone text-vintage-gold"></i>
+                    <span class="text-vintage-gold font-bold">(580) 485-9474</span>
+                </p>
+                <div class="mt-8 border-t border-gray-700 pt-6">
+                    <p class="text-gray-400 flex items-center gap-3">
+                        <i class="fas fa-clock text-gray-500"></i>
+                        Shop Hours: Mon-Fri 10am - 6pm
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ADMIN PAGE -->
+        <section id="admin-page" class="page-content">
+            <div class="max-w-2xl mx-auto bg-dark-card p-8 rounded-lg shadow-2xl border border-gray-700 mt-8">
+                <h2 class="text-3xl font-bold text-white mb-6 border-b border-vintage-gold pb-2">Admin Dashboard</h2>
+                
+                <!-- Login Form -->
+                <div id="admin-login" class="block">
+                    <p class="text-gray-300 mb-4">Enter admin password to manage inventory.</p>
+                    <input type="password" id="admin-pass" class="w-full p-3 rounded bg-gray-900 border border-gray-600 text-white mb-4 focus:border-vintage-gold outline-none" placeholder="Password (admin123)">
+                    <button onclick="checkAdmin()" class="btn-primary font-bold px-6 py-2 rounded transition w-full">Login</button>
+                    <p id="login-error" class="text-red-500 mt-2 text-sm hidden">Incorrect password.</p>
+                </div>
+
+                <!-- Admin Panel (Hidden until logged in) -->
+                <div id="admin-panel" class="hidden space-y-6">
+                    <div class="bg-green-900/30 p-4 rounded border border-green-800 text-green-200 text-sm flex justify-between items-center">
+                        <span><i class="fas fa-check-circle mr-2"></i> Logged in as Administrator</span>
+                        <span class="text-xs text-gray-400">Click images in store to edit</span>
+                    </div>
+
+                    <!-- Generate 50 Items Button -->
+                    <div class="bg-gray-800 p-4 rounded border border-gray-700">
+                        <h4 class="font-bold text-white mb-2">Mass Inventory Tools</h4>
+                        <button onclick="generateDemoItems()" class="bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold py-2 px-4 rounded w-full">
+                            Generate 50 Demo Items (Test Capacity)
+                        </button>
+                        <p class="text-xs text-gray-500 mt-2">Adds 50 random products to verify the page holds them correctly.</p>
+                    </div>
+
+                    <hr class="border-gray-700">
+
+                    <div>
+                        <h3 class="text-xl font-bold text-white mb-2">Manage Product</h3>
+                        <p class="text-sm text-gray-400 mb-4">Enter an existing ID to update it, or leave ID blank to create a new item.</p>
+                        
+                        <!-- SLOTS -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-gray-400 text-sm mb-1">Product ID (For Updates)</label>
+                                <input type="text" id="inp-id" placeholder="Paste ID here to update" class="w-full p-2 rounded bg-gray-900 text-white border border-gray-600 focus:border-vintage-gold outline-none font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-gray-400 text-sm mb-1">Inventory Tag</label>
+                                <input type="text" id="inp-tag" placeholder="e.g. Sale, Low Stock" class="w-full p-2 rounded bg-gray-900 text-white border border-gray-600 focus:border-vintage-gold outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Name & Price -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                            <div>
+                                <label class="block text-gray-400 text-sm mb-1">Product Name</label>
+                                <input type="text" id="inp-name" placeholder="e.g. Vintage Cap" class="w-full p-2 rounded bg-gray-900 text-white border border-gray-600 focus:border-vintage-gold outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-gray-400 text-sm mb-1">Price ($)</label>
+                                <input type="number" id="inp-price" placeholder="0.00" class="w-full p-2 rounded bg-gray-900 text-white border border-gray-600 focus:border-vintage-gold outline-none">
+                            </div>
+                        </div>
+                        
+                        <!-- Category Selection -->
+                        <div class="mt-4">
+                            <label class="block text-gray-400 text-sm mb-1">Category</label>
+                            <select id="inp-category" class="w-full p-2 rounded bg-gray-900 text-white border border-gray-600 focus:border-vintage-gold outline-none">
+                                <option value="music">Music Store</option>
+                                <option value="apparel">Apparel</option>
+                            </select>
+                        </div>
+
+                        <button onclick="saveProduct()" class="bg-forest-green text-white px-6 py-3 rounded font-bold w-full hover:bg-green-600 transition mt-4">
+                            <i class="fas fa-save mr-2"></i> Save / Update Product
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    
+    <!-- FOOTER -->
+    <footer class="bg-black text-center p-6 text-sm text-gray-500 border-t border-gray-800">
+        &copy; 2025 Old-Time Vibes. All rights reserved.
+    </footer>
+
+    <!-- CART MODAL -->
+    <div id="cart-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl w-full max-w-md p-6 shadow-2xl relative text-left animate-bounce-in">
+            <div class="flex justify-between items-center border-b pb-4 mb-4">
+                <h2 class="text-2xl font-bold text-dark-bg">Your Cart</h2>
+                <button onclick="toggleCart()" class="text-gray-500 hover:text-red-600 font-bold text-2xl">&times;</button>
+            </div>
+            
+            <div id="cart-items-container" class="space-y-4 max-h-64 overflow-y-auto mb-4 custom-scrollbar">
+                <p class="text-gray-500 text-center italic py-4">Your cart is empty.</p>
+            </div>
+            
+            <div class="border-t pt-4 bg-gray-50">
+                <div class="flex justify-between text-xl font-bold text-dark-bg mb-4">
+                    <span>Total:</span>
+                    <span id="cart-total">$0.00</span>
+                </div>
+                <button onclick="alert('Proceeding to Stripe Checkout...')" 
+                    class="btn-primary w-full font-bold py-3 rounded-lg text-lg shadow-md"
+                    id="checkout-btn">
+                    Checkout Now
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- 1. DOM REFERENCES ---
+        const DOM = {
+            header: document.getElementById('main-header'),
+            cartModal: document.getElementById('cart-modal'),
+            cartCount: document.getElementById('cart-count'),
+            cartCountMobile: document.getElementById('cart-count-mobile'),
+            adminPassInput: document.getElementById('admin-pass'),
+            checkoutBtn: document.getElementById('checkout-btn')
+        };
+
+        // --- 2. DATA & STATE ---
+        let cart = [];
+        let isAdmin = false; 
+        
+        // PUBLISHABLE KEY from your file (sta (5).docx)
+        const stripePublicKey = "pk_live_51SX2E1IBMzln5OyFhNDFITa7IzBbg2KTXfGv8GQsaxXIQ7gXjKX4b7I2AdESOh0E6rk4btLdpGhYPNSo60A1LZdN00WvjfTKoM";
+
+        let products = [
+            {
+                id: 1,
+                name: "Ernie Ball Slinky Strings",
+                price: 7.99,
+                category: "music",
+                tag: "Best Seller",
+                image: "https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763835000076.jpg"
+            },
+            {
+                id: 2,
+                name: "Snark Clip-on Tuner",
+                price: 19.99,
+                category: "music",
+                image: "https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763833120649.jpg"
+            },
+            {
+                id: 3,
+                name: "Boss SD-1 Overdrive",
+                price: 64.99,
+                category: "music",
+                image: "https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763831585495.jpg"
+            },
+            {
+                id: 4,
+                name: "Vintage Acoustic 1970",
+                price: 450.00,
+                category: "music",
+                tag: "Vintage",
+                // Stripe Button ID from file 'sta (5).docx'
+                stripeBuyId: "buy_btn_1SZZVkIBMzln5OyFQRCqV3vc", 
+                image: "https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763833868666.jpg"
+            },
+            {
+                id: 5,
+                name: "Classic Beanie (Gold)",
+                price: 25.00,
+                category: "apparel",
+                // Stripe Button ID from 'button (4).docx'
+                stripeBuyId: "buy_btn_1SZUPFIBMzln5OyFVhMVc7P6",
+                image: "https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763833390407.jpg"
+            },
+            {
+                id: 6,
+                name: "Classic Beanie (Grey)",
+                price: 25.00,
+                category: "apparel",
+                // Stripe Button ID from 'button (4).docx'
+                stripeBuyId: "buy_btn_1SZUL8IBMzln5OyFZRuPqcLF",
+                image: "https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763833330541.jpg"
+            },
+             {
+                id: 7,
+                name: "OTV Pullover (Black)",
+                price: 55.00,
+                category: "apparel",
+                tag: "New",
+                // Stripe Button ID from 'sta (5).docx'
+                stripeBuyId: "buy_btn_1SZZGnIBMzln5OyFD7NM5ZuM",
+                image: "https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763835069468.jpg"
+            },
+            {
+                id: 8,
+                name: "OTV Pullover (Grey)",
+                price: 55.00,
+                category: "apparel",
+                // Stripe Button ID from 'sta (5).docx'
+                stripeBuyId: "buy_btn_1SZZOQIBMzln5OyFhdaLg3Sh",
+                image: "https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763835000076.jpg"
+            }
+        ];
+
+        // --- 3. NAVIGATION LOGIC ---
+        function showPage(pageId) {
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.style.display = 'none';
+            });
+            
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            const target = document.getElementById(pageId + '-page');
+            if (target) {
+                target.style.display = 'block';
+            }
+            
+            const activeLinks = document.querySelectorAll(`.nav-link[onclick*="${pageId}"]`);
+            activeLinks.forEach(link => link.classList.add('active'));
+
+            if(pageId === 'equipment' || pageId === 'apparel') {
+                renderInventory();
+            }
+            
+            if(pageId === 'admin' && !isAdmin) {
+                setTimeout(() => DOM.adminPassInput.focus(), 100);
+            }
+
+            DOM.cartModal.style.display = 'none';
+        }
+
+        // --- 4. RENDERING LOGIC (Updated with Stripe Buttons) ---
+        function renderInventory() {
+            if(isAdmin) {
+                document.getElementById('admin-hint-music').classList.remove('hidden');
+                document.getElementById('admin-hint-apparel').classList.remove('hidden');
+            }
+
+            // Render Music
+            const musicGrid = document.getElementById('gallery-grid');
+            const musicCount = document.getElementById('store-count');
+            
+            const musicItems = products.filter(p => p.category === 'music');
+            if(musicCount) musicCount.innerText = `${musicItems.length} Items Available`;
+            
+            if(musicGrid) {
+                musicGrid.innerHTML = generateCardsHTML(musicItems);
+            }
+
+            // Render Apparel
+            const apparelGrid = document.getElementById('apparel-grid');
+            const apparelCount = document.getElementById('apparel-count');
+
+            const apparelItems = products.filter(p => p.category === 'apparel');
+            if(apparelCount) apparelCount.innerText = `${apparelItems.length} Items Available`;
+
+            if(apparelGrid) {
+                apparelGrid.innerHTML = generateCardsHTML(apparelItems);
+            }
+        }
+
+        function generateCardsHTML(items) {
+             if(items.length === 0) return '<p class="text-gray-500">No items found.</p>';
+             
+             return items.map(item => {
+                 let adminOverlay = '';
+                 if(isAdmin) {
+                     adminOverlay = `
+                        <div class="admin-edit-overlay" onclick="adminUpdateImage('${item.id}', event)">
+                            <div class="bg-white text-dark-bg p-2 rounded font-bold shadow-lg flex items-center gap-2">
+                                <i class="fas fa-camera"></i> Change Image
+                            </div>
+                        </div>
+                     `;
+                 }
+
+                 // DECISION: If item has a specific Stripe Button ID, render it.
+                 // Otherwise, render standard "Add to Cart" button.
+                 let actionButton = '';
+                 
+                 if (item.stripeBuyId) {
+                     // Renders the Stripe Widget directly
+                     actionButton = `
+                        <div class="mt-3">
+                            <stripe-buy-button
+                              buy-button-id="${item.stripeBuyId}"
+                              publishable-key="${stripePublicKey}"
+                            >
+                            </stripe-buy-button>
+                        </div>
+                     `;
+                 } else {
+                     // Standard Add to Cart
+                     actionButton = `
+                        <button onclick="addToCart('${item.name.replace(/'/g, "\\'")}', ${item.price})" 
+                            class="mt-3 w-full bg-gray-700 text-white font-bold py-2 rounded hover:bg-vintage-gold hover:text-dark-bg transition">
+                            Add to Cart
+                        </button>
+                     `;
+                 }
+
+                 return `
+                <div class="bg-dark-card rounded-lg p-4 border border-transparent hover:border-vintage-gold transition duration-300 shadow-lg flex flex-col h-full relative">
+                    ${item.tag ? `<span class="absolute top-2 right-2 z-10 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded shadow animate-pulse pointer-events-none">${item.tag}</span>` : ''}
+                    
+                    <div class="h-48 w-full bg-gray-800 rounded mb-4 overflow-hidden relative group">
+                        <img src="${item.image}" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                        ${adminOverlay}
+                    </div>
+                    
+                    <h3 class="text-white font-bold mt-2 text-lg leading-tight flex-grow">${item.name}</h3>
+                    <div class="flex justify-between items-center mt-2">
+                        <p class="price-tag">$${item.price.toFixed(2)}</p>
+                        ${isAdmin ? `<span class="text-xs text-vintage-gold font-mono cursor-pointer" onclick="fillAdminForm('${item.id}')">Edit Info</span>` : ''}
+                    </div>
+                    
+                    ${actionButton}
+                </div>
+            `}).join('');
+        }
+
+        // --- 5. CART LOGIC ---
+        function addToCart(name, price) {
+            let existingItem = cart.find(item => item.name === name);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ name: name, price: price, quantity: 1 });
+            }
+            updateCartUI();
+            
+            if(DOM.cartModal.style.display !== 'flex') {
+                 DOM.cartModal.style.display = 'flex';
+            }
+        }
+
+        function changeQuantity(name, change) {
+            let item = cart.find(i => i.name === name);
+            if(item) {
+                item.quantity += change;
+                if(item.quantity <= 0) {
+                    cart = cart.filter(i => i.name !== name);
+                }
+            }
+            updateCartUI();
+        }
+
+        function toggleCart() {
+            if (DOM.cartModal.style.display === 'flex') {
+                DOM.cartModal.style.display = 'none';
+            } else {
+                updateCartUI();
+                DOM.cartModal.style.display = 'flex';
+            }
+        }
+
+        function updateCartUI() {
+            const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+            
+            DOM.cartCount.innerText = count;
+            DOM.cartCountMobile.innerText = count;
+            
+            const list = document.getElementById('cart-items-container');
+            const totalDisplay = document.getElementById('cart-total');
+            list.innerHTML = '';
+            
+            let total = 0;
+            
+            if (cart.length === 0) {
+                list.innerHTML = '<p class="text-gray-500 text-center italic py-4">Your cart is empty.</p>';
+            } else {
+                list.innerHTML = cart.map((item) => {
+                    const itemTotal = item.price * item.quantity;
+                    total += itemTotal;
+                    
+                    return `
+                        <div class="flex justify-between items-center text-sm border-b border-gray-100 pb-2 mb-2">
+                            <div class="w-1/2">
+                                <span class="text-gray-800 font-medium block truncate">${item.name}</span>
+                                <span class="text-xs text-gray-500">$${item.price.toFixed(2)} each</span>
+                            </div>
+                            
+                            <div class="flex items-center gap-3">
+                                <div class="flex items-center bg-gray-100 rounded">
+                                    <button onclick="changeQuantity('${item.name.replace(/'/g, "\\'")}', -1)" class="px-2 py-1 text-gray-600 hover:text-red-600 font-bold">-</button>
+                                    <span class="px-2 font-mono text-gray-800">${item.quantity}</span>
+                                    <button onclick="changeQuantity('${item.name.replace(/'/g, "\\'")}', 1)" class="px-2 py-1 text-gray-600 hover:text-green-600 font-bold">+</button>
+                                </div>
+                                
+                                <span class="text-gray-800 font-bold w-16 text-right">$${itemTotal.toFixed(2)}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            totalDisplay.innerText = '$' + total.toFixed(2);
+        }
+
+        // --- CART CHECKOUT ACTION ---
+        DOM.checkoutBtn.addEventListener('click', () => {
+            // Redirects to general Stripe Checkout link
+            window.location.href = "https://buy.stripe.com/28E14oaGv8Sn2ow8M29Ve0o";
+        });
+
+        // --- 6. ADMIN LOGIC ---
+        function checkAdmin() {
+            const pass = DOM.adminPassInput.value;
+            const errorMsg = document.getElementById('login-error');
+            
+            if(pass === "admin123") {
+                isAdmin = true; 
+                document.getElementById('admin-login').classList.add('hidden');
+                document.getElementById('admin-panel').classList.remove('hidden');
+                errorMsg.classList.add('hidden');
+                
+                renderInventory();
+                
+                alert("Admin Mode Active: You can now click images in the store to edit them.");
+            } else {
+                errorMsg.classList.remove('hidden');
+            }
+        }
+
+        function adminUpdateImage(id, event) {
+            event.stopPropagation();
+            
+            const product = products.find(p => p.id == id);
+            if(!product) return;
+
+            const newUrl = prompt(`Enter new image URL for "${product.name}":`, product.image);
+            
+            if(newUrl && newUrl.trim() !== "") {
+                product.image = newUrl;
+                renderInventory();
+                alert("Image updated successfully!");
+            }
+        }
+        
+        function fillAdminForm(id) {
+            const product = products.find(p => p.id == id);
+            if(product) {
+                document.getElementById('inp-id').value = product.id;
+                document.getElementById('inp-name').value = product.name;
+                document.getElementById('inp-price').value = product.price;
+                document.getElementById('inp-tag').value = product.tag || '';
+                document.getElementById('inp-category').value = product.category;
+                showPage('admin'); 
+            }
+        }
+
+        function saveProduct() {
+            const name = document.getElementById('inp-name').value;
+            const price = parseFloat(document.getElementById('inp-price').value);
+            const category = document.getElementById('inp-category').value;
+            const manualId = document.getElementById('inp-id').value.trim();
+            const tag = document.getElementById('inp-tag').value;
+            
+            if(!name || !price) {
+                alert("Please provide a Name and a valid Price.");
+                return;
+            }
+
+            let existingIndex = -1;
+            if(manualId) {
+                existingIndex = products.findIndex(p => p.id == manualId);
+            }
+
+            if(existingIndex > -1) {
+                let existing = products[existingIndex];
+                products[existingIndex] = {
+                    ...existing,
+                    name: name,
+                    price: price,
+                    category: category,
+                    tag: tag
+                };
+                alert(`Updated product: ${name}`);
+            } else {
+                let defaultImg = "https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763833070351.jpg"; 
+                if(category === 'music') {
+                    defaultImg = "https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763833868666.jpg"; 
+                }
+
+                products.push({
+                    id: manualId || Date.now(), 
+                    name: name,
+                    price: price,
+                    category: category,
+                    image: defaultImg,
+                    tag: tag 
+                });
+                alert(`Product added to ${category === 'music' ? 'Music Store' : 'Apparel Store'}!`);
+            }
+            
+            document.getElementById('inp-name').value = "";
+            document.getElementById('inp-price').value = "";
+            document.getElementById('inp-id').value = "";
+            document.getElementById('inp-tag').value = "";
+        }
+        
+        function generateDemoItems() {
+            const adjectives = ["Vintage", "Custom", "Worn", "New", "Rare", "Signed", "Mint", "Used"];
+            const nouns = ["Strap", "Pedal", "Pick", "Capo", "Cable", "Slide", "Stand", "Case"];
+            
+            for(let i=0; i<50; i++) {
+                const isMusic = Math.random() > 0.5;
+                const name = `${adjectives[Math.floor(Math.random()*adjectives.length)]} ${nouns[Math.floor(Math.random()*nouns.length)]} #${i+1}`;
+                
+                products.push({
+                    id: `demo-${Date.now()}-${i}`,
+                    name: name,
+                    price: parseFloat((Math.random() * 50 + 5).toFixed(2)),
+                    category: isMusic ? 'music' : 'apparel',
+                    tag: Math.random() > 0.8 ? "Sale" : "",
+                    image: isMusic ? "https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763833120649.jpg" : "https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763835069468.jpg"
+                });
+            }
+            alert("Generated 50 demo items! Check the store tabs.");
+            renderInventory();
+        }
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            showPage('home');
+            
+            // --- SCROLL LOGIC ---
+            let lastScrollTop = 0;
+            
+            window.addEventListener('scroll', () => {
+                let scrollTop = window.scrollY || document.documentElement.scrollTop;
+                
+                if (scrollTop > lastScrollTop) {
+                    DOM.header.classList.add('header-hidden');
+                } else {
+                    DOM.header.classList.remove('header-hidden');
+                }
+                lastScrollTop = scrollTop <= 0 ? 0 : scrollTop; 
+            });
+        });
+    </script>
+</body>
+</html
+
+
+
+
+

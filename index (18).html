@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Old-Time Vibes | Music Store, Media & AI</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script async src="https://js.stripe.com/v3/buy-button.js"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+Html;
+<!-- ADMIN CONTROL PANEL -->
+<section id="admin-panel" class="p-8 bg-slate-100 rounded-3xl mt-12">
+    <h2 class="text-2xl font-bold mb-6 flex items-center gap-2">
+        <i class="fas fa-tools text-indigo-600"></i> Toy Inventory & Global Control
+    </h2>
+
+    <div class="grid md:grid-cols-3 gap-6">
+        <!-- Add/Edit Toy Card -->
+        <div class="bg-white p-6 rounded-2xl shadow-sm">
+            <h4 class="font-bold mb-4">Update Toy Persona</h4>
+            
+            <label class="block text-sm text-slate-500 mb-1">Character Name</label>
+            <input type="text" id="toy-name" placeholder="e.g. Barnaby Bear" class="w-full border p-2 rounded mb-4">
+
+            <label class="block text-sm text-slate-500 mb-1">ImageKit URL (The Face)</label>
+            <input type="text" id="toy-image" placeholder="https://ik.imagekit.io/..." class="w-full border p-2 rounded mb-4">
+
+            <label class="block text-sm text-slate-500 mb-1">Subscription Tier</label>
+            <select id="toy-sub" class="w-full border p-2 rounded mb-4">
+                <option value="free">Basic (Free)</option>
+                <option value="plus">Barnaby Plus ($9.99)</option>
+                <option value="cartoon">Cartoon Builder ($14.99)</option>
+            </select>
+
+            <button onclick="updateToyInFirebase()" class="w-full bg-indigo-600 text-white py-2 rounded-lg font-bold">
+                Push Changes to All Toys
+            </button>
+        </div>
+
+        <!-- The "Leash" - Parental Control Stats -->
+        <div class="bg-white p-6 rounded-2xl shadow-sm col-span-2">
+            <h4 class="font-bold mb-4">Active Toy Monitoring ("The Leash")</h4>
+            <div class="space-y-4">
+                <div class="flex justify-between items-center border-b pb-2">
+                    <span><strong>User:</strong> Stan's Rex</span>
+                    <span class="text-green-500 font-mono">● ONLINE</span>
+                    <span class="text-xs bg-slate-100 px-2 py-1 rounded">History Mode</span>
+                </div>
+                <div class="flex justify-between items-center border-b pb-2">
+                    <span><strong>User:</strong> Kid_04_Barnaby</span>
+                    <span class="text-slate-400 font-mono">○ SLEEP MODE</span>
+                    <span class="text-xs bg-slate-100 px-2 py-1 rounded">SEL Mode</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+  body {
+    font-family: 'Inter', sans-serif;
+    background-color: #1a1a1a;
+    color: white;
+  }
+  .nav-link {
+    color: #9ca3af;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-link:hover {
+    color: #CC8847;
+  }
+  .nav-link.active {
+    color: #CC8847;
+    border-bottom: 2px solid #CC8847;
+  }
+  .page-section {
+    display: none;
+  }
+  .page-section.active {
+    display: block;
+  }
+  stripe-buy-button {
+    display: block;
+    width: 100%;
+  }
+  /* Header Hide on Scroll */
+  .header-hidden {
+    transform: translateY(-100%);
+    transition: transform 0.3s ease-in-out;
+  }
+  /* Chat bubbles */
+  .chat-bubble {
+    padding: 10px 15px;
+    border-radius: 15px;
+    margin-bottom: 10px;
+    max-width: 80%;
+    font-size: 0.95rem;
+  }
+  .chat-user {
+    background-color: #385b3b;
+    color: white;
+    align-self: flex-end;
+    margin-left: auto;
+    border-bottom-right-radius: 2px;
+  }
+  .chat-ai {
+    background-color: #2d2d2d;
+    color: #d1d5db;
+    border: 1px solid #CC8847;
+    align-self: flex-start;
+    border-bottom-left-radius: 2px;
+  }
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 8px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: #2d2d2d;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: #CC8847;
+    border-radius: 4px;
+  }
+  .word-connect {
+    animation: wordConnect 1.5s infinite;
+  }
+  @keyframes wordConnect {
+    0% { opacity: 0.5; }
+    50% { opacity: 1; }
+    100% { opacity: 0.5; }
+  }
+  .parental-control-form {
+    background: linear-gradient(135deg, #2d1b10 0%, #4a2c1a 100%);
+    border: 1px solid #8b4513;
+    box-shadow: 0 0 20px rgba(139, 69, 19, 0.5);
+  }
+  .control-item {
+    background-color: rgba(45, 45, 45, 0.7);
+    border: 1px solid #5d4037;
+    transition: all 0.3s ease;
+  }
+  .control-item:hover {
+    background-color: rgba(70, 50, 30, 0.8);
+    transform: translateY(-3px);
+  }
+  .toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 24px;
+  }
+  .toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: .4s;
+    border-radius: 24px;
+  }
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 16px;
+    width: 16px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+  }
+  input:checked + .slider {
+    background-color: #CC8847;
+  }
+  input:checked + .slider:before {
+    transform: translateX(26px);
+  }
+</style>
+</head>
+<body class="bg-dark-bg min-h-screen flex flex-col">
+
+<header id="main-header" class="bg-deep-wood shadow-2xl sticky top-0 z-50 border-b border-vintage-gold transition-transform duration-300">
+  <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row justify-between items-center">
+    <div class="flex items-center gap-3 mb-2 md:mb-0">
+      <img src="https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763540953617.jpg" alt="OTV Logo" class="h-12 w-12 rounded-full border-2 border-vintage-gold shadow-lg" />
+      <h1 class="text-xl md:text-2xl font-bold tracking-wide text-white">Old-Time Vibes</h1>
+    </div>
+
+    <nav class="flex space-x-4">
+      <button onclick="showPage('home')" class="nav-link active" id="nav-home">Home</button>
+      <button onclick="showPage('shop')" class="nav-link" id="nav-shop">Music Store</button>
+      <button onclick="showPage('media')" class="nav-link" id="nav-media">Media</button>
+      <button onclick="showPage('ai-assistant')" class="nav-link text-vintage-gold" id="nav-ai"><i class="fas fa-robot mr-1"></i> Ask Barnaby</button>
+      <button onclick="showPage('contact')" class="nav-link" id="nav-contact">Contact</button>
+      <button onclick="showPage('admin')" class="nav-link text-red-400" id="nav-admin">Admin</button>
+      <button onclick="showPage('parental-controls')" class="nav-link text-purple-400" id="nav-parental">Parental Controls</button>
+    </nav>
+
+    <div class="hidden md:block ml-4">
+      <button onclick="toggleCart()" class="bg-vintage-gold hover:bg-white text-dark-bg font-bold py-2 px-4 rounded-full shadow-lg transition transform hover:-translate-y-1">
+        <i class="fas fa-shopping-cart mr-2"></i> Cart
+        <span id="cart-count" class="ml-2 bg-dark-bg text-white text-xs px-2 py-1 rounded-full">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="flex-grow container mx-auto p-4 sm:p-8 relative">
+
+  <!-- Home Page -->
+  <section id="home-page" class="page-section active">
+    <div class="text-center pt-10 pb-12">
+      <img src="https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763540953617.jpg" alt="Logo" class="h-56 w-56 rounded-full border-4 border-vintage-gold shadow-2xl animate-fade-in-down mx-auto mb-6" />
+      <h1 class="text-5xl md:text-6xl font-extrabold text-white mb-6">Old-Time Vibes <span class="text-vintage-gold word-connect">Supply</span></h1>
+      <p class="text-gray-400 mb-10 text-xl max-w-2xl mx-auto">Authentic gear, vintage apparel, and master-crafted instruments.</p>
+      <div class="flex justify-center gap-4 flex-wrap">
+        <button onclick="showPage('shop')" class="bg-forest-green hover:bg-vintage-gold text-white font-bold py-3 px-8 rounded-lg shadow-lg transition transform hover:scale-105">Shop Gear</button>
+        <button onclick="showPage('ai-assistant')" class="bg-dark-card border border-vintage-gold text-vintage-gold hover:bg-vintage-gold hover:text-black font-bold py-3 px-8 rounded-lg shadow-lg">Talk to Barnaby</button>
+      </div>
+    </div>
+    
+    <!-- Authentication Section -->
+    <div class="max-w-2xl mx-auto bg-dark-card p-8 rounded-xl shadow-2xl border border-gray-700 mt-12">
+      <h2 class="text-3xl font-bold text-white mb-6 text-center">Sign In to Access Subscriptions</h2>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <button onclick="signInWithGoogle()" class="flex items-center justify-center gap-3 bg-white text-black font-bold py-3 px-6 rounded-lg shadow-lg hover:bg-gray-200 transition">
+          <i class="fab fa-google text-2xl"></i>
+          <span>Sign in with Google</span>
+        </button>
+        
+        <button onclick="signInWithMicrosoft()" class="flex items-center justify-center gap-3 bg-blue-600 text-white font-bold py-3 px-6 rounded-lg shadow-lg hover:bg-blue-700 transition">
+          <i class="fab fa-microsoft text-2xl"></i>
+          <span>Sign in with Microsoft</span>
+        </button>
+      </div>
+      
+      <div class="text-center mt-8">
+        <p class="text-gray-400 mb-4">Or subscribe to our premium service:</p>
+        <button onclick="showPage('shop')" class="bg-vintage-gold hover:bg-white text-dark-bg font-bold py-3 px-8 rounded-lg shadow-lg transition">
+          View Subscription Plans
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Music Store -->
+  <section id="shop-page" class="page-section">
+    <h2 class="text-4xl font-bold text-vintage-gold mb-8 border-b border-gray-700 pb-4">Music Equipment</h2>
+    <div id="store-grid" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
+    
+    <!-- Stripe Buy Buttons -->
+    <div class="mt-12">
+      <h3 class="text-2xl font-bold text-white mb-4">Premium Subscriptions</h3>
+      <stripe-buy-button
+        buy-button-id="buy_btn_1O9lQhI7jX2H7FtJQjW3nT8f"
+        publishable-key="pk_test_51O9k5xI7jX2H7FtJ0j5rR7KZ6u4SfP7mL8q9z1A2B3C4D5E6F7G8H9I0J1K2L3M4N5O6P7Q8R9S0T1U2V3W4X5Y6Z7"
+      ></stripe-buy-button>
+    </div>
+  </section>
+
+  <!-- Media Lounge -->
+  <section id="media-page" class="page-section">
+    <h2 class="text-4xl font-bold text-white mb-8 border-b border-gray-700 pb-4">Media Lounge</h2>
+    <div class="grid md:grid-cols-2 gap-8 text-gray-300">
+      <div class="bg-dark-card p-6 rounded-lg shadow-xl border-t-4 border-vintage-gold">
+        <h3 class="text-2xl font-bold text-white mb-2"><i class="fas fa-music mr-2 text-vintage-gold"></i>Shop Playlist</h3>
+        <audio id="audio-player" controls class="w-full rounded shadow-lg mb-4 bg-gray-700"></audio>
+        <div class="flex justify-between items-center bg-black/40 p-3 rounded border border-gray-700">
+          <p class="text-sm italic truncate mr-2">Now Playing: <span id="current-track-name" class="text-vintage-gold font-bold">Waiting...</span></p>
+          <button onclick="nextTrack()" class="text-xs bg-gray-700 hover:bg-vintage-gold hover:text-black px-3 py-1 rounded transition">Skip >></button>
+        </div>
+      </div>
+      <div class="bg-dark-card p-6 rounded-lg shadow-xl border-t-4 border-forest-green">
+        <h3 class="text-2xl font-bold text-white mb-4"><i class="fas fa-video mr-2 text-forest-green"></i>Featured Video</h3>
+        <div class="aspect-w-16 aspect-h-9 bg-black rounded overflow-hidden">
+          <video controls class="w-full rounded shadow-lg" preload="metadata">
+            <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4" />
+            Your browser does not support video.
+          </video>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI Assistant -->
+  <section id="ai-assistant-page" class="page-section">
+    <h2 class="text-4xl font-bold text-white mb-8 border-b border-gray-700 pb-4">Barnaby - AI Luthier</h2>
+    <div class="grid md:grid-cols-3 gap-8">
+      <div class="md:col-span-2 bg-dark-card p-6 rounded-xl border border-vintage-gold shadow-2xl flex flex-col h-[600px]">
+        <div class="flex items-center gap-4 mb-4 border-b border-gray-700 pb-4">
+          <div class="h-12 w-12 rounded-full bg-vintage-gold flex items-center justify-center text-black font-bold text-xl">B</div>
+          <div>
+            <h3 class="text-2xl font-bold text-vintage-gold">Ask Barnaby</h3>
+            <p class="text-gray-400 text-xs">Expert on Tone, History, and Repairs</p>
+          </div>
+        </div>
+
+        <div id="chat-history" class="flex-grow bg-black/30 rounded border border-gray-700 p-4 overflow-y-auto flex flex-col gap-2 mb-4 custom-scrollbar">
+          <div class="chat-bubble chat-ai">Hello! I'm Barnaby. Ask me about guitar wiring, wood types, or vintage history.</div>
+        </div>
+
+        <div class="flex gap-2">
+          <input type="text" id="genkit-input" class="bg-gray-800 border border-gray-600 text-white p-3 rounded flex-grow focus:border-vintage-gold focus:outline-none" placeholder="Type your question for Barnaby..." />
+          <button onclick="callGenkitLuthier()" class="bg-vintage-gold hover:bg-white text-black font-bold px-6 rounded"><i class="fas fa-paper-plane"></i></button>
+        </div>
+      </div>
+
+      <div class="md:col-span-1 bg-dark-card p-6 rounded-xl border border-forest-green shadow-2xl h-fit">
+        <h3 class="text-2xl font-bold text-forest-green mb-4">What I know:</h3>
+        <ul class="list-disc list-inside text-gray-400 space-y-3 mb-6">
+          <li>Identifying tone woods (Ash, Alder, Rosewood).</li>
+          <li>Schematics for Strat, Tele, & LP wiring.</li>
+          <li>History of the "Golden Era" instruments.</li>
+        </ul>
+        <div class="p-4 bg-black/50 rounded border border-gray-700 text-center">
+          <p class="text-green-500 text-xs uppercase tracking-widest">● AI Online</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact-page" class="page-section">
+    <h2 class="text-4xl font-bold text-white mb-8 border-b border-gray-700 pb-4">Contact</h2>
+    <div class="bg-dark-card p-8 rounded-xl shadow-lg max-w-2xl mx-auto text-center border border-gray-700">
+      <p class="text-2xl mb-6 text-white"><i class="fas fa-envelope text-vintage-gold mr-2"></i> oldtimevibes1@gmail.com</p>
+      <p class="text-2xl mb-8 text-white"><i class="fas fa-phone text-vintage-gold mr-2"></i> (580) 485-9474</p>
+      <div class="border-t border-gray-600 pt-6">
+        <p class="text-vintage-gold font-bold text-lg">Old-Time Vibes LLC</p>
+        <p class="text-gray-400 italic">McCord, Oklahoma</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Admin Panel -->
+  <section id="admin-page" class="page-section">
+    <div class="max-w-xl mx-auto bg-dark-card p-8 rounded-lg shadow-2xl border border-gray-700 mt-8">
+      <h2 class="text-3xl font-bold text-white mb-6 border-b border-gray-600 pb-2">Admin Dashboard</h2>
+      <div id="admin-login">
+        <input type="password" id="admin-pass" class="w-full p-3 rounded bg-gray-900 border border-gray-600 text-white mb-4" placeholder="Password" />
+        <button onclick="checkAdmin()" class="bg-vintage-gold text-dark-bg font-bold px-6 py-2 rounded w-full">Login</button>
+        <p id="login-error" class="text-red-500 mt-2 hidden">Incorrect password.</p>
+      </div>
+      <div id="admin-panel" class="hidden text-green-400">
+        <p>Welcome back, Admin. Click any product image in the Shop to update it.</p>
+        <p class="mt-4 text-sm">Account: <span class="text-vintage-gold">Bstan7168@gmail.com</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Parental Controls -->
+  <section id="parental-controls-page" class="page-section">
+    <div class="max-w-4xl mx-auto bg-dark-card p-8 rounded-xl shadow-2xl border border-gray-700 mt-8">
+      <h2 class="text-4xl font-bold text-white mb-8 text-center border-b border-gray-600 pb-4">Parental Controls</h2>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="control-item p-6 rounded-xl">
+          <h3 class="text-2xl font-bold text-vintage-gold mb-4 flex items-center">
+            <i class="fas fa-user-shield mr-2"></i> Content Filtering
+          </h3>
+          <p class="text-gray-300 mb-4">Manage access to specific content categories.</p>
+          
+          <div class="space-y-4">
+            <div class="flex justify-between items-center">
+              <span>Music Library Access</span>
+              <label class="toggle-switch">
+                <input type="checkbox" id="music-access" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+            
+            <div class="flex justify-between items-center">
+              <span>Video Content</span>
+              <label class="toggle-switch">
+                <input type="checkbox" id="video-content">
+                <span class="slider"></span>
+              </label>
+            </div>
+            
+            <div class="flex justify-between items-center">
+              <span>AI Assistant</span>
+              <label class="toggle-switch">
+                <input type="checkbox" id="ai-assistant" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+            
+            <div class="flex justify-between items-center">
+              <span>Store Access</span>
+              <label class="toggle-switch">
+                <input type="checkbox" id="store-access" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+        
+        <div class="control-item p-6 rounded-xl">
+          <h3 class="text-2xl font-bold text-forest-green mb-4 flex items-center">
+            <i class="fas fa-clock mr-2"></i> Time Restrictions
+          </h3>
+          <p class="text-gray-300 mb-4">Set time limits for device usage.</p>
+          
+          <div class="space-y-4">
+            <div>
+              <label class="block text-gray-400 mb-2">Maximum Daily Usage (hours)</label>
+              <input type="range" min="0" max="24" value="12" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer">
+              <div class="flex justify-between text-sm text-gray-400 mt-1">
+                <span>0</span>
+                <span id="usage-value">12</span>
+                <span>24</span>
+              </div>
+            </div>
+            
+            <div>
+              <label class="block text-gray-400 mb-2">Allowed Hours</label>
+              <div class="grid grid-cols-4 gap-2">
+                <button class="bg-gray-800 text-white py-2 rounded hover:bg-vintage-gold transition">Mon</button>
+                <button class="bg-gray-800 text-white py-2 rounded hover:bg-vintage-gold transition">Tue</button>
+                <button class="bg-gray-800 text-white py-2 rounded hover:bg-vintage-gold transition">Wed</button>
+                <button class="bg-gray-800 text-white py-2 rounded hover:bg-vintage-gold transition">Thu</button>
+                <button class="bg-gray-800 text-white py-2 rounded hover:bg-vintage-gold transition">Fri</button>
+                <button class="bg-gray-800 text-white py-2 rounded hover:bg-vintage-gold transition">Sat</button>
+                <button class="bg-gray-800 text-white py-2 rounded hover:bg-vintage-gold transition">Sun</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="mt-8 control-item p-6 rounded-xl">
+        <h3 class="text-2xl font-bold text-purple-400 mb-4 flex items-center">
+          <i class="fas fa-lock mr-2"></i> Password Protection
+        </h3>
+        <p class="text-gray-300 mb-4">Secure these settings with a parent password.</p>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-gray-400 mb-2">New Password</label>
+            <input type="password" class="w-full p-3 rounded bg-gray-900 border border-gray-600 text-white" placeholder="Create password">
+          </div>
+          
+          <div>
+            <label class="block text-gray-400 mb-2">Confirm Password</label>
+            <input type="password" class="w-full p-3 rounded bg-gray-900 border border-gray-600 text-white" placeholder="Confirm password">
+          </div>
+        </div>
+        
+        <div class="mt-6 flex justify-end">
+          <button class="bg-vintage-gold hover:bg-white text-dark-bg font-bold py-3 px-8 rounded-lg shadow-lg transition">
+            Save Settings
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="bg-black text-center p-6 text-sm text-gray-500 border-t border-gray-800">
+  &copy; 2025 Old-Time Vibes LLC. All rights reserved.
+</footer>
+
+<!-- Cart Modal -->
+<div id="cart-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+  <div class="bg-white rounded-xl w-full max-w-md p-6 shadow-2xl relative text-left border border-gray-200">
+    <div class="flex justify-between items-center border-b pb-4 mb-4">
+      <h2 class="text-2xl font-bold text-dark-bg">Your Cart</h2>
+      <button onclick="toggleCart()" class="text-gray-500 hover:text-red-500 font-bold text-2xl transition">&times;</button>
+    </div>
+    <div id="cart-items-container" class="space-y-4 max-h-64 overflow-y-auto mb-4 text-black custom-scrollbar"></div>
+    <div class="border-t pt-4 bg-gray-50 -mx-6 px-6 -mb-6 pb-6 rounded-b-xl">
+      <div class="flex justify-between text-xl font-bold text-dark-bg mb-4">
+        <span>Total:</span> <span id="cart-total">$0.00</span>
+      </div>
+      <button onclick="window.open('https://buy.stripe.com/28E14oaGv8Sn2ow8M29Ve0o', '_blank')" class="bg-vintage-gold hover:bg-gray-800 hover:text-white w-full font-bold py-3 rounded-lg text-dark-bg shadow-md transition">
+        Checkout
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Products array example
+  let cart = [];
+  let isAdmin = false;
+  let products = [
+    { id: 1, name: "Ernie Ball Slinky Strings", price: 7.99, category: "music", image: "https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763835000076.jpg" },
+    { id: 2, name: "Snark Clip-on Tuner", price: 19.99, category: "music", image: "https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763833120649.jpg" },
+    { id: 3, name: "Boss SD-1 Overdrive", price: 64.99, category: "music", image: "https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763831585495.jpg" },
+    { id: 4, name: "Vintage Acoustic 1970", price: 450.00, category: "music", image: "https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763833868666.jpg" },
+    { id: 5, name: "Classic Beanie (Gold)", price: 25.00, category: "apparel", image: "https://uploads.onecompiler.io/444vq9uft/445yt2ydr/1763833390407.jpg" }
+  ];
+
+  // Navigation
+  function showPage(pageId) {
+    document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+    const page = document.getElementById(pageId + '-page');
+    if(page) page.classList.add('active');
+    const nav = document.getElementById('nav-' + pageId);
+    if(nav) nav.classList.add('active');
+
+    if (pageId === 'shop') renderShop();
+    if (pageId === 'parental-controls') {
+      setupParentalControls();
+    }
+    document.getElementById('cart-modal').style.display = 'none';
+  }
+
+  // Setup parental controls functionality
+  function setupParentalControls() {
+    // Update usage value when slider changes
+    const usageSlider = document.querySelector('input[type="range"]');
+    const usageValue = document.getElementById('usage-value');
+    
+    if (usageSlider && usageValue) {
+      usageSlider.addEventListener('input', function() {
+        usageValue.textContent = this.value;
+      });
+    }
+  }
+
+  // Render Products in Shop
+  function renderShop() {
+    const grid = document.getElementById('store-grid');
+    grid.innerHTML = "";
+    if (products.length === 0) {
+      grid.innerHTML = '<p class="text-gray-500">No items found.</p>';
+      return;
+    }
+    products.forEach(product => {
+      const card = `
+      <div class="bg-gray-800 rounded-lg p-4 border border-gray-700 flex flex-col hover:border-vintage-gold transition relative">
+        <div class="h-48 bg-gray-900 rounded mb-4 bg-cover bg-center cursor-pointer" style="background-image: url('${product.image}')" ${isAdmin ? `onclick="adminUpdateImage(${product.id})"` : ''}></div>
+        <h3 class="text-white font-bold text-lg">${product.name}</h3>
+        <p class="text-vintage-gold font-bold mb-4">$${parseFloat(product.price).toFixed(2)}</p>
+        <button onclick="addToCart('${product.name.replace(/'/g, "\\'")}', ${product.price})" class="w-full bg-gray-700 text-white py-2 rounded hover:bg-vintage-gold hover:text-black transition">Add to Cart</button>
+      </div>`;
+      grid.insertAdjacentHTML('beforeend', card);
+    });
+  }
+
+  // Cart logic
+  function addToCart(name, price) {
+    cart.push({name, price});
+    updateCart();
+    document.getElementById('cart-modal').style.display = 'flex';
+  }
+
+  function updateCart() {
+    const countSpan = document.getElementById('cart-count');
+    const container = document.getElementById('cart-items-container');
+    countSpan.innerText = cart.length;
+
+    if(cart.length === 0) {
+      container.innerHTML = '<p class="text-gray-500 italic text-center">Your cart is empty.</p>';
+      document.getElementById('cart-total').innerText = '$0.00';
+      return;
+    }
+    let total = 0;
+    container.innerHTML = cart.map(i => {
+      total += i.price;
+      return `<div class="flex justify-between border-b border-gray-200 py-2"><span class="font-medium">${i.name}</span><span>$${i.price.toFixed(2)}</span></div>`;
+    }).join('');
+    document.getElementById('cart-total').innerText = '$' + total.toFixed(2);
+  }
+
+  function toggleCart() {
+    const modal = document.getElementById('cart-modal');
+    modal.style.display = (modal.style.display === 'flex') ? 'none' : 'flex';
+  }
+
+  // Admin password check
+  function checkAdmin() {
+    const pass = document.getElementById('admin-pass').value;
+    const loginError = document.getElementById('login-error');
+    if (pass === "admin1999") {
+      isAdmin = true;
+      document.getElementById('admin-login').classList.add('hidden');
+      const adminPanel = document.getElementById('admin-panel');
+      adminPanel.classList.remove('hidden');
+      loginError.classList.add('hidden');
+      alert("Admin mode activated! Click product images to update.");
+      renderShop();
+    } else {
+      loginError.classList.remove('hidden');
+    }
+  }
+
+  function adminUpdateImage(id) {
+    if (!isAdmin) return;
+    const product = products.find(p => p.id === id);
+    if (!product) return;
+    const url = prompt("Enter new Image URL:", product.image);
+    if (url) {
+      product.image = url;
+      renderShop();
+    }
+  }
+
+  // AI Luthier chat logic (replace with your real Firebase genkit function)
+  async function callGenkitLuthier() {
+    const input = document.getElementById('genkit-input');
+    const history = document.getElementById('chat-history');
+    const question = input.value.trim();
+    if(!question) return;
+
+    history.innerHTML += `<div class="chat-bubble chat-user">${question}</div>`;
+    input.value = '';
+
+    history.innerHTML += `<div id="ai-loading" class="chat-bubble chat-ai">Barnaby is thinking...</div>`;
+    history.scrollTop = history.scrollHeight;
+
+    // Simulated AI response (replace with actual Firebase call)
+    setTimeout(() => {
+      const aiResponse = `Simulated AI response to: "${question}"`;
+      const loadingElem = document.getElementById('ai-loading');
+      if(loadingElem) loadingElem.remove();
+      history.innerHTML += `<div class="chat-bubble chat-ai">${aiResponse}</div>`;
+      history.scrollTop = history.scrollHeight;
+    }, 1500);
+  }
+
+  // Media player playlist & control
+  const audioPlaylist = [
+    { name: "Vintage Blues (Demo)", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" },
+    { name: "Acoustic Session", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" }
+  ];
+  let trackIndex = 0;
+  const player = document.getElementById('audio-player');
+
+  function nextTrack() {
+    trackIndex = (trackIndex + 1) % audioPlaylist.length;
+    player.src = audioPlaylist[trackIndex].url;
+    document.getElementById('current-track-name').innerText = audioPlaylist[trackIndex].name;
+    player.play();
+  }
+
+  // Simulate Google Sign-in
+  function signInWithGoogle() {
+    alert("Google sign-in simulation - In a real implementation, this would connect to Google OAuth");
+    // Here you would typically integrate with Google's authentication
+  }
+
+  // Simulate Microsoft Sign-in
+  function signInWithMicrosoft() {
+    alert("Microsoft sign-in simulation - In a real implementation, this would connect to Microsoft OAuth");
+    // Here you would typically integrate with Microsoft's authentication
+  }
+
+  // Header hide-on-scroll effect
+  let lastScrollY = window.scrollY;
+  window.addEventListener('scroll', () => {
+    const header = document.getElementById('main-header');
+    if (window.scrollY > 100 && window.scrollY > lastScrollY) {
+      header.classList.add('header-hidden');
+    } else {
+      header.classList.remove('header-hidden');
+    }
+    lastScrollY = window.scrollY;
+  });
+
+  // Initialization
+  document.addEventListener('DOMContentLoaded', () => {
+    showPage('home');
+    if (player) {
+      player.src = audioPlaylist[0].url;
+      document.getElementById('current-track-name').innerText = audioPlaylist[0].name;
+    }
+  });
+</script>
+
+</body>
+</html>

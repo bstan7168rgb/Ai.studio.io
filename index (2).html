@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Nexus-UI Launcher | Old Time Vibes LLC</title>
+<style>
+  :root {
+    --bg-primary: #0b0f17;
+    --bg-card: rgba(22, 29, 43, 0.85);
+    --border-subtle: rgba(99, 179, 237, 0.22);
+    --accent-cyan: #38bdf8;
+    --accent-emerald: #10b981;
+    --accent-amber: #f59e0b;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --radius-lg: 18px;
+    --radius-md: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: radial-gradient(circle at top right, #162238, var(--bg-primary) 65%);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 16px 14px 88px 14px;
+    overflow-x: hidden;
+  }
+  /* Status & Security Header */
+  .nexus-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .brand-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+  }
+  .status-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent-emerald);
+    box-shadow: 0 0 8px var(--accent-emerald);
+  }
+  .security-badge {
+    font-size: 11px;
+    color: var(--accent-emerald);
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  /* Clock & Command Hero */
+  .hero-widget {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    margin-bottom: 14px;
+    backdrop-filter: blur(12px);
+  }
+  .clock-row { display: flex; justify-content: space-between; align-items: baseline; }
+  .time-display { font-size: 36px; font-weight: 700; letter-spacing: -1px; }
+  .date-display { font-size: 13px; color: var(--text-muted); }
+  .progress-wrap { margin-top: 12px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-bottom: 5px; }
+  .progress-track { height: 6px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 78%; background: linear-gradient(90deg, var(--accent-cyan), var(--accent-emerald)); border-radius: 99px; }
+
+  /* Intelligent Filter Bar */
+  .search-box {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .nexus-input {
+    flex: 1;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    color: var(--text-main);
+    font-size: 14px;
+    outline: none;
+  }
+  .nexus-input:focus { border-color: var(--accent-cyan); }
+  .btn-default {
+    background: rgba(56, 189, 248, 0.15);
+    border: 1px solid var(--accent-cyan);
+    color: var(--accent-cyan);
+    border-radius: var(--radius-md);
+    padding: 0 14px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* Layered Ecosystem Portals */
+  .section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 8px; }
+  .portal-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .portal-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 10px;
+    text-align: center;
+  }
+  .portal-card strong { display: block; font-size: 12px; color: var(--accent-cyan); margin-bottom: 2px; }
+  .portal-card span { font-size: 10px; color: var(--text-muted); }
+
+  /* App Grid */
+  .app-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px 8px;
+  }
+  .app-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 6px 2px;
+    border-radius: var(--radius-md);
+  }
+  .app-item:active { background: rgba(255,255,255,0.08); transform: scale(0.96); }
+  .app-icon {
+    width: 48px; height: 48px;
+    border-radius: 14px;
+    background: #1e293b;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 6px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.08);
+    font-weight: 700; color: var(--accent-cyan);
+  }
+  .app-icon img { width: 100%; height: 100%; object-fit: cover; }
+  .app-name {
+    font-size: 11px;
+    color: var(--text-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 72px;
+  }
+
+  /* Bottom Dock */
+  .nexus-dock {
+    position: fixed;
+    bottom: 12px; left: 14px; right: 14px;
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid var(--border-subtle);
+    border-radius: 22px;
+    padding: 10px 16px;
+    display: flex;
+    justify-content: space-around;
+    backdrop-filter: blur(16px);
+  }
+  .dock-btn {
+    background: none; border: none; color: var(--text-main);
+    font-size: 12px; font-weight: 600;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .dock-tag { font-size: 10px; color: var(--accent-cyan); }
+</style>
+</head>
+<body>
+
+  <div class="nexus-topbar">
+    <div class="brand-pill"><span class="status-dot"></span> NEXUS-UI OS</div>
+    <div class="security-badge">ZERO-CLOUD LOCAL</div>
+  </div>
+
+  <div class="hero-widget">
+    <div class="clock-row">
+      <div class="time-display" id="clock">12:00</div>
+      <div class="date-display" id="date">Old Time Vibes LLC</div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label"><span>ON-DEVICE SYSTEM STATUS</span><span id="app-count">READY</span></div>
+      <div class="progress-track"><div class="progress-fill"></div></div>
+    </div>
+  </div>
+
+  <div class="search-box">
+    <input type="text" id="filterInput" class="nexus-input" placeholder="Filter apps or launch module..." oninput="filterApps()">
+    <button class="btn-default" onclick="setAsDefault()">SET HOME</button>
+  </div>
+
+  <div class="section-title">Ecosystem Modules</div>
+  <div class="portal-row">
+    <div class="portal-card" onclick="toast('Barnaby World Engine Ready')"><strong>BARNABY</strong><span>ESP32-S3</span></div>
+    <div class="portal-card" onclick="toast('R2IO Telemetry Standby')"><strong>R2IO</strong><span>Robotics</span></div>
+    <div class="portal-card" onclick="toast('Termux Local Build Environment')"><strong>TERMUX</strong><span>Dev Shell</span></div>
+  </div>
+
+  <div class="section-title">Installed Device Applications</div>
+  <div class="app-grid" id="appGrid"></div>
+
+  <div class="nexus-dock">
+    <button class="dock-btn" onclick="launchPkg('com.android.dialer')"><span>Phone</span><span class="dock-tag">CALL</span></button>
+    <button class="dock-btn" onclick="launchPkg('com.termux')"><span>Termux</span><span class="dock-tag">BUILD</span></button>
+    <button class="dock-btn" onclick="launchPkg('com.android.chrome')"><span>Browser</span><span class="dock-tag">WEB</span></button>
+    <button class="dock-btn" onclick="launchPkg('com.android.settings')"><span>Settings</span><span class="dock-tag">SYS</span></button>
+  </div>
+
+<script>
+  let allApps = [];
+
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('clock').innerText = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+    document.getElementById('date').innerText = now.toLocaleDateString([], {weekday: 'short', month: 'short', day: 'numeric'});
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  function loadDeviceApps() {
+    if (window.AndroidBridge && window.AndroidBridge.getInstalledApps) {
+      try {
+        allApps = JSON.parse(window.AndroidBridge.getInstalledApps());
+        document.getElementById('app-count').innerText = allApps.length + " APPS";
+      } catch (e) {
+        allApps = [];
+      }
+    } else {
+      // Fallback preview data when opened directly in a mobile browser before APK compile
+      allApps = [
+        { name: "Termux", package: "com.termux", icon: "" },
+        { name: "F-Droid", package: "org.fdroid.fdroid", icon: "" },
+        { name: "Files", package: "com.sec.android.app.myfiles", icon: "" },
+        { name: "Settings", package: "com.android.settings", icon: "" },
+        { name: "Camera", package: "com.sec.android.app.camera", icon: "" },
+        { name: "Chrome", package: "com.android.chrome", icon: "" },
+        { name: "GitHub", package: "com.github.android", icon: "" },
+        { name: "OneCompiler", package: "com.onecompiler", icon: "" }
+      ];
+      document.getElementById('app-count').innerText = "WEB PREVIEW";
+    }
+    renderApps(allApps);
+  }
+
+  function renderApps(list) {
+    const grid = document.getElementById('appGrid');
+    grid.innerHTML = '';
+    list.forEach(app => {
+      const card = document.createElement('div');
+      card.className = 'app-item';
+      card.onclick = () => launchPkg(app.package);
+      const iconHtml = app.icon
+        ? `<img src="${app.icon}" alt="">`
+        : app.name.substring(0, 2).toUpperCase();
+      card.innerHTML = `<div class="app-icon">${iconHtml}</div><div class="app-name">${app.name}</div>`;
+      grid.appendChild(card);
+    });
+  }
+
+  function filterApps() {
+    const q = document.getElementById('filterInput').value.toLowerCase();
+    renderApps(allApps.filter(a => a.name.toLowerCase().includes(q)));
+  }
+
+  function launchPkg(pkg) {
+    if (window.AndroidBridge && window.AndroidBridge.launchApp) {
+      window.AndroidBridge.launchApp(pkg);
+    } else {
+      toast("APK Mode: Launches " + pkg);
+    }
+  }
+
+  function setAsDefault() {
+    if (window.AndroidBridge && window.AndroidBridge.openHomeSettings) {
+      window.AndroidBridge.openHomeSettings();
+    } else {
+      toast("Install APK to replace One UI Home");
+    }
+  }
+
+  window.resetHome = function() {
+    document.getElementById('filterInput').value = '';
+    renderApps(allApps);
+  };
+
+  function toast(msg) {
+    document.getElementById('app-count').innerText = msg.toUpperCase();
+  }
+
+  loadDeviceApps();
+</script>
+</body>
+</html>
